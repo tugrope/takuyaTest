@@ -1,0 +1,143 @@
+{
+  "subjectId": "english",
+  "title": "東京都立視覚障害特別支援学校 高等部 専攻科 学力調査問題（英語）",
+  "pages": [
+    {
+      "pageNumber": 1,
+      "pageLabel": "1/19",
+      "sectionNumber": 1,
+      "sectionInstruction": "1 下記の選択肢より、日本語に当てはまる英単語を記号で答えなさい。",
+      "sharedChoices": [
+        { "symbol": "ア", "text": "equally" },
+        { "symbol": "イ", "text": "moment" },
+        { "symbol": "ウ", "text": "promise" },
+        { "symbol": "エ", "text": "nervous" },
+        { "symbol": "オ", "text": "consumer" },
+        { "symbol": "カ", "text": "refuse" },
+        { "symbol": "キ", "text": "combine" },
+        { "symbol": "ク", "text": "lonely" },
+        { "symbol": "ケ", "text": "response" },
+        { "symbol": "コ", "text": "finally" }
+      ],
+      "questions": [
+        {
+          "id": "1-1",
+          "number": "(1)",
+          "questionText": "組み合わせる",
+          "speechText": "大問1、かっこ1。日本語は、組み合わせる。当てはまる英単語を記号で答えなさい。",
+          "answerAreaText": "大問1、かっこ1の解答欄です。選択肢アからコの中から記号を1つ選びます。"
+        },
+        {
+          "id": "1-2",
+          "number": "(2)",
+          "questionText": "消費者",
+          "speechText": "大問1、かっこ2。日本語は、消費者。",
+          "answerAreaText": "大問1、かっこ2の解答欄です。選択肢アからコの中から記号を1つ選びます。"
+        },
+        {
+          "id": "1-3",
+          "number": "(3)",
+          "questionText": "断る",
+          "speechText": "大問1、かっこ3。日本語は、断る。",
+          "answerAreaText": "大問1、かっこ3の解答欄です。選択肢アからコの中から記号を1つ選びます。"
+        },
+        {
+          "id": "1-4",
+          "number": "(4)",
+          "questionText": "寂しい",
+          "speechText": "大問1、かっこ4。日本語は、寂しい。",
+          "answerAreaText": "大問1、かっこ4の解答欄です。選択肢アからコの中から記号を1つ選びます。"
+        },
+        {
+          "id": "1-5",
+          "number": "(5)",
+          "questionText": "反応",
+          "speechText": "大問1、かっこ5。日本語は、反応。",
+          "answerAreaText": "大問1、かっこ5の解答欄です。選択肢アからコの中から記号を1つ選びます。"
+        },
+        {
+          "id": "1-6",
+          "number": "(6)",
+          "questionText": "瞬間",
+          "speechText": "大問1、かっこ6。日本語は、瞬間。",
+          "answerAreaText": "大問1、かっこ6の解答欄です。選択肢アからコの中から記号を1つ選びます。"
+        },
+        {
+          "id": "1-7",
+          "number": "(7)",
+          "questionText": "平等に",
+          "speechText": "大問1、かっこ7。日本語は、平等に。",
+          "answerAreaText": "大問1、かっこ7の解答欄です。選択肢アからコの中から記号を1つ選びます。"
+        },
+        {
+          "id": "1-8",
+          "number": "(8)",
+          "questionText": "不安な",
+          "speechText": "大問1、かっこ8。日本語は、不安な。",
+          "answerAreaText": "大問1、かっこ8の解答欄です。選択肢アからコの中から記号を1つ選びます。"
+        },
+        {
+          "id": "1-9",
+          "number": "(9)",
+          "questionText": "ついに",
+          "speechText": "大問1、かっこ9。日本語は、ついに。",
+          "answerAreaText": "大問1、かっこ9の解答欄です。選択肢アからコの中から記号を1つ選びます。"
+        },
+        {
+          "id": "1-10",
+          "number": "(10)",
+          "questionText": "約束する",
+          "speechText": "大問1、かっこ10。日本語は、約束する。",
+          "answerAreaText": "大問1、かっこ10の解答欄です。選択肢アからコの中から記号を1つ選びます。"
+        }
+      ]
+    },
+    {
+      "pageNumber": 2,
+      "pageLabel": "2/19",
+      "sectionNumber": 2,
+      "sectionInstruction": "2 ( )内に入る最も適切な語句を選び、記号を丸で囲みなさい。",
+      "questions": [
+        {
+          "id": "2-1",
+          "number": "(1)",
+          "questionText": "Although she is very good at playing the guitar, she doesn't like to play in front of other ( ).",
+          "speechText": "大問2、かっこ1。Although she is very good at playing the guitar, she doesn't like to play in front of other, かっこ。",
+          "choices": [
+            { "symbol": "ア", "text": "people" },
+            { "symbol": "イ", "text": "animals" },
+            { "symbol": "ウ", "text": "books" },
+            { "symbol": "エ", "text": "tables" }
+          ],
+          "answerAreaText": "大問2、かっこ1の解答欄です。選択肢を読み上げます。ア、people。イ、animals。ウ、books。エ、tables。記号を丸で囲む形式です。"
+        },
+        {
+          "id": "2-2",
+          "number": "(2)",
+          "questionText": "We ( ) to Hokkaido every summer when I was a child.",
+          "speechText": "大問2、かっこ2。We, かっこ, to Hokkaido every summer when I was a child.",
+          "choices": [
+            { "symbol": "ア", "text": "go" },
+            { "symbol": "イ", "text": "went" },
+            { "symbol": "ウ", "text": "gone" },
+            { "symbol": "エ", "text": "going" }
+          ],
+          "answerAreaText": "大問2、かっこ2の解答欄です。選択肢を読み上げます。ア、go。イ、went。ウ、gone。エ、going。記号を丸で囲む形式です。"
+        },
+        {
+          "id": "2-3",
+          "number": "(3)",
+          "questionText": "Sam is the boy ( ) won the speech contest last year.",
+          "speechText": "大問2、かっこ3。Sam is the boy, かっこ, won the speech contest last year.",
+          "choices": [
+            { "symbol": "ア", "text": "who" },
+            { "symbol": "イ", "text": "what" },
+            { "symbol": "ウ", "text": "which" },
+            { "symbol": "エ", "text": "where" }
+          ],
+          "answerAreaText": "大問2、かっこ3の解答欄です。選択肢を読み上げます。ア、who。イ、what。ウ、which。エ、where。記号を丸で囲む形式です。"
+        }
+      ]
+    }
+  ]
+}

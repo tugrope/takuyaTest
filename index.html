@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>入試過去問・音声練習Webアプリ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-50 antialiased selection:bg-amber-400 selection:text-slate-950">
+  <!-- スクリーンリーダー用ライブ通知領域 -->
+  <div id="live-announcer" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+  <!-- 共通ヘッダー -->
+  <header class="border-b border-slate-700 bg-slate-900/95 px-4 py-3 shadow-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold tracking-wide text-white sm:text-xl">
+          入試過去問・音声練習Webアプリ
+        </h1>
+        <p class="text-xs text-slate-300">
+          音声コマンドとキーボード操作に対応した過去問演習ツール
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- 読み上げ速度設定 -->
+        <div class="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5">
+          <label for="speech-rate" class="text-sm font-medium text-slate-200">
+            読み上げ速度
+          </label>
+          <select
+            id="speech-rate"
+            class="rounded bg-slate-900 px-2 py-1 text-sm font-semibold text-white border border-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          >
+            <option value="0.8">0.8倍 (ゆっくり)</option>
+            <option value="1.0" selected>1.0倍 (標準)</option>
+            <option value="1.2">1.2倍 (やや速い)</option>
+            <option value="1.5">1.5倍 (速い)</option>
+          </select>
+        </div>
+
+        <!-- 音声認識コントロール -->
+        <div class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5">
+          <button
+            id="btn-voice-toggle"
+            type="button"
+            aria-pressed="false"
+            class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          >
+            <span aria-hidden="true">🎤</span>
+            <span>音声認識を開始</span>
+          </button>
+          <span id="voice-status-text" class="text-sm font-medium text-slate-200">
+            待機中 (OFF)
+          </span>
+          <span id="last-recognized-text" class="text-xs text-amber-300" aria-live="off"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6">
+    <!-- ビュー1：科目選択ビュー -->
+    <section id="view-subjects" aria-labelledby="subjects-heading" class="space-y-6">
+      <div class="rounded-xl border border-slate-700 bg-slate-900 p-6 shadow-lg">
+        <h2 id="subjects-heading" class="text-2xl font-bold text-white">
+          科目を選択してください
+        </h2>
+        <p class="mt-2 text-base text-slate-300">
+          下のボタンから科目を選ぶか、音声認識をONにして「英語」などの科目名を話しかけてください（数字キー 1〜9 でも選択できます）。
+        </p>
+
+        <div id="subjects-message" class="mt-4 text-sm text-amber-300" role="status"></div>
+
+        <div id="subject-list" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- data/subjects.json から動的に生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ビュー2：テスト演習ビュー -->
+    <section id="view-exam" aria-labelledby="exam-subject-title" class="hidden space-y-5">
+      <!-- 上部ステータスバー -->
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-900 p-4 shadow">
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            id="btn-back-subjects"
+            type="button"
+            class="rounded-lg border border-slate-500 bg-slate-800 px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          >
+            ← 終了して科目選択へ (Esc)
+          </button>
+          <h2 id="exam-subject-title" class="text-lg font-bold text-white sm:text-xl">
+            科目名
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" role="status" aria-label="現在の演習位置">
+          <span
+            id="exam-page-badge"
+            class="rounded-md bg-slate-800 border border-slate-600 px-3 py-1 text-sm font-bold text-sky-300"
+          >
+            ページ 1 / 2
+          </span>
+          <span
+            id="exam-question-badge"
+            class="rounded-md bg-slate-800 border border-slate-600 px-3 py-1 text-sm font-bold text-emerald-300"
+          >
+            大問題1 (1)
+          </span>
+          <span
+            id="exam-mode-badge"
+            class="rounded-md bg-sky-700 px-3 py-1 text-sm font-bold text-white"
+          >
+            問題モード
+          </span>
+        </div>
+      </div>
+
+      <!-- 2カラムメイン領域 -->
+      <div class="grid gap-6 lg:grid-cols-12">
+        <!-- 左カラム：テキスト＆音声・移動操作パネル -->
+        <div class="space-y-5 lg:col-span-6">
+          <!-- モード切替ボタン群 -->
+          <div class="grid grid-cols-2 gap-3" role="group" aria-label="表示モード切り替え">
+            <button
+              id="btn-mode-question"
+              type="button"
+              aria-pressed="true"
+              class="rounded-xl border-2 border-sky-400 bg-sky-700 px-4 py-3 text-base font-bold text-white shadow transition hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            >
+              問題モード (F)
+            </button>
+            <button
+              id="btn-mode-answer"
+              type="button"
+              aria-pressed="false"
+              class="rounded-xl border-2 border-slate-600 bg-slate-800 px-4 py-3 text-base font-bold text-slate-200 shadow transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            >
+              解答欄モード (G)
+            </button>
+          </div>
+
+          <!-- コンテンツ表示カード -->
+          <article
+            id="content-card"
+            class="rounded-xl border-2 border-slate-700 bg-slate-900 p-5 shadow-lg space-y-4"
+          >
+            <p
+              id="section-instruction-text"
+              class="rounded-lg border border-slate-700 bg-slate-800/90 px-4 py-3 text-base font-semibold leading-relaxed text-amber-200"
+            >
+              大問題の指示文がここに表示されます。
+            </p>
+
+            <!-- 問題モード表示パネル -->
+            <div id="panel-question" class="space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="rounded bg-sky-600 px-2.5 py-0.5 text-xs font-bold text-white">
+                  問題文
+                </span>
+                <h3 id="question-number-display" class="text-xl font-bold text-sky-300">
+                  (1)
+                </h3>
+              </div>
+              <p
+                id="question-text-display"
+                class="rounded-lg bg-slate-950 p-4 text-xl font-semibold leading-relaxed text-white border border-slate-700"
+              >
+                問題文がここに表示されます。
+              </p>
+            </div>
+
+            <!-- 解答欄モード表示パネル -->
+            <div id="panel-answer" class="hidden space-y-4">
+              <div>
+                <span class="rounded bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">
+                  解答欄・記入形式
+                </span>
+                <p
+                  id="answer-area-display"
+                  class="mt-2 rounded-lg bg-slate-950 p-4 text-lg font-medium leading-relaxed text-emerald-200 border border-emerald-700/70"
+                >
+                  解答欄の案内がここに表示されます。
+                </p>
+              </div>
+
+              <div>
+                <h4 id="choices-heading" class="text-base font-bold text-slate-200">
+                  選択肢
+                </h4>
+                <ul
+                  id="choices-list"
+                  class="mt-2 grid gap-2 sm:grid-cols-2"
+                >
+                  <!-- 選択肢を動的生成 -->
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- 個別音声再生・停止ボタン群 -->
+          <section
+            aria-label="音声読み上げ操作"
+            class="rounded-xl border border-slate-700 bg-slate-900 p-4 space-y-3"
+          >
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-200">
+                音声再生コントロール
+              </h3>
+              <span id="speech-status-indicator" class="text-xs font-semibold text-amber-300">
+                停止中
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <button
+                id="btn-play-question"
+                type="button"
+                class="rounded-lg bg-sky-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                問題文を再生 (F)
+              </button>
+              <button
+                id="btn-play-answer-all"
+                type="button"
+                class="rounded-lg bg-emerald-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                解答欄＋選択肢 (G)
+              </button>
+              <button
+                id="btn-play-answer-guide"
+                type="button"
+                class="rounded-lg bg-teal-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                解答欄案内のみ
+              </button>
+              <button
+                id="btn-play-choices"
+                type="button"
+                class="rounded-lg bg-indigo-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                選択肢のみ再生
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <button
+                id="btn-repeat"
+                type="button"
+                class="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2.5 text-sm font-bold text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                リピート (R)
+              </button>
+              <button
+                id="btn-pause-resume"
+                type="button"
+                class="rounded-lg border border-amber-500/70 bg-amber-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                一時停止 / 再開 (Space)
+              </button>
+              <button
+                id="btn-stop-speech"
+                type="button"
+                class="rounded-lg border border-rose-500/70 bg-rose-800 px-3 py-2.5 text-sm font-bold text-white hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                停止
+              </button>
+            </div>
+          </section>
+
+          <!-- 移動ボタン群（左右：小問移動、上下：ページ移動） -->
+          <section
+            aria-label="設問・ページ移動"
+            class="rounded-xl border border-slate-700 bg-slate-900 p-4 space-y-3"
+          >
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                id="btn-prev-question"
+                type="button"
+                class="rounded-lg border border-slate-600 bg-slate-800 px-4 py-3 text-base font-bold text-white hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                ← 前の設問
+              </button>
+              <button
+                id="btn-next-question"
+                type="button"
+                class="rounded-lg border border-slate-600 bg-slate-800 px-4 py-3 text-base font-bold text-white hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                次の設問 →
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                id="btn-prev-page"
+                type="button"
+                class="rounded-lg border border-slate-600 bg-slate-800 px-4 py-2.5 text-sm font-bold text-sky-200 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                ↑ 前のページ
+              </button>
+              <button
+                id="btn-next-page"
+                type="button"
+                class="rounded-lg border border-slate-600 bg-slate-800 px-4 py-2.5 text-sm font-bold text-sky-200 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                ↓ 次のページ
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- 右カラム：PDF実物レイアウト表示＋ハイライトオーバーレイ -->
+        <div class="lg:col-span-6">
+          <div class="rounded-xl border border-slate-700 bg-slate-900 p-4 shadow-lg">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">
+                試験問題 実物レイアウト (PDF)
+              </h3>
+              <span id="pdf-viewer-label" class="text-sm font-semibold text-sky-300">
+                P1
+              </span>
+            </div>
+
+            <div
+              id="pdf-stage"
+              class="relative mx-auto w-full overflow-hidden rounded-lg border border-slate-600 bg-white"
+            >
+              <canvas id="pdf-canvas" class="block w-full h-auto"></canvas>
+              <div
+                id="pdf-overlay-layer"
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0"
+              ></div>
+              <div
+                id="pdf-loading-msg"
+                class="absolute inset-0 flex items-center justify-center bg-slate-900/80 text-base font-bold text-white"
+              >
+                PDFを読み込み中...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下部：操作ガイド -->
+      <section
+        aria-label="操作ガイド"
+        class="rounded-xl border border-slate-700 bg-slate-900 p-5"
+      >
+        <h3 class="text-base font-bold text-white">
+          操作ガイド（キーボード・音声コマンド）
+        </h3>
+        <div class="mt-3 grid gap-4 md:grid-cols-2 text-sm text-slate-200">
+          <div>
+            <h4 class="font-bold text-sky-300">キーボードショートカット</h4>
+            <ul class="mt-1.5 space-y-1">
+              <li><kbd class="kbd-badge">F</kbd>：問題モードへ切替＆問題文を読み上げ</li>
+              <li><kbd class="kbd-badge">G</kbd>：解答欄モードへ切替＆解答欄・選択肢を読み上げ</li>
+              <li><kbd class="kbd-badge">R</kbd>：直前の内容をリピート再生</li>
+              <li><kbd class="kbd-badge">←</kbd> / <kbd class="kbd-badge">→</kbd>：前・次の小問へ移動</li>
+              <li><kbd class="kbd-badge">↑</kbd> / <kbd class="kbd-badge">↓</kbd>：前・次のページへ移動</li>
+              <li><kbd class="kbd-badge">Space</kbd>：読み上げの一時停止／再開</li>
+              <li><kbd class="kbd-badge">Esc</kbd>：終了して科目選択へ戻る</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold text-emerald-300">音声コマンド</h4>
+            <ul class="mt-1.5 space-y-1">
+              <li>「問題」：問題モードへ切替＆問題文を読み上げ</li>
+              <li>「解答欄」：解答欄モードへ切替＆解答欄・選択肢を読み上げ</li>
+              <li>「リピート」「もう一回」：直前に読み上げた内容を再再生</li>
+              <li>「次」「もどる」：次の設問／前の設問へ移動</li>
+              <li>「次のページ」「前のページ」：ページ単位で移動</li>
+              <li>「終了」：科目選択画面へ戻る</li>
+              <li>科目名（「英語」など）：該当科目を開始</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

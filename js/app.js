@@ -7,78 +7,78 @@
       'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   }
 
+  // 音声合成エンジンが誤読しやすい英単語の発音補正マップ
+  const ENGLISH_PRONUNCIATION_MAP = {
+    combine: 'kuhm-bine'
+  };
+
+  // タップ・移動後の開始前無音ディレイ（ミリ秒）
+  const INITIAL_SPEECH_DELAY_MS = 1000;
+  // 日本語→英語切替時の無音ポーズ（ミリ秒）
+  const JA_TO_EN_PAUSE_MS = 1000;
+
   // アプリケーション全体の状態管理
   const state = {
     subjects: [],
     currentSubject: null,
     examData: null,
     pageIndex: 0,
-    questionIndex: 0,
-    mode: 'question', // 'question' | 'answer'
+    zoneIndex: -1, // -1 は未選択状態
     pdfDoc: null,
+    pdfPageAspect: 210 / 297,
     renderedPageNumber: null,
+    renderedStageWidth: 0,
     currentRenderTask: null,
     renderToken: 0,
     speechRate: 1.0,
-    lastSpokenText: '',
+    isPreparing: false,
     isSpeaking: false,
     isPaused: false,
     speechSessionId: 0,
     speechDelayTimer: null,
-    pendingSpeakAfterPause: null,
+    segments: [],
+    currentSegmentIndex: 0,
     voices: [],
-    voiceEnabled: false,
-    recognition: null
+    audioUnlocked: false,
+    toastTimer: null,
+    swipeSuppressUntil: 0,
+    resizeTimer: null
   };
 
   // DOM要素参照
   const dom = {
     liveAnnouncer: document.getElementById('live-announcer'),
-    speechRateSelect: document.getElementById('speech-rate'),
-    btnVoiceToggle: document.getElementById('btn-voice-toggle'),
-    voiceStatusText: document.getElementById('voice-status-text'),
-    lastRecognizedText: document.getElementById('last-recognized-text'),
+    appHeader: document.getElementById('app-header'),
+    appMain: document.getElementById('app-main'),
 
     viewSubjects: document.getElementById('view-subjects'),
     subjectsMessage: document.getElementById('subjects-message'),
     subjectList: document.getElementById('subject-list'),
 
     viewExam: document.getElementById('view-exam'),
-    btnBackSubjects: document.getElementById('btn-back-subjects'),
     examSubjectTitle: document.getElementById('exam-subject-title'),
-    examPageBadge: document.getElementById('exam-page-badge'),
-    examQuestionBadge: document.getElementById('exam-question-badge'),
-    examModeBadge: document.getElementById('exam-mode-badge'),
-
-    btnModeQuestion: document.getElementById('btn-mode-question'),
-    btnModeAnswer: document.getElementById('btn-mode-answer'),
-    sectionInstructionText: document.getElementById('section-instruction-text'),
-    panelQuestion: document.getElementById('panel-question'),
-    questionNumberDisplay: document.getElementById('question-number-display'),
-    questionTextDisplay: document.getElementById('question-text-display'),
-    panelAnswer: document.getElementById('panel-answer'),
-    answerAreaDisplay: document.getElementById('answer-area-display'),
-    choicesHeading: document.getElementById('choices-heading'),
-    choicesList: document.getElementById('choices-list'),
-
-    speechStatusIndicator: document.getElementById('speech-status-indicator'),
-    btnPlayQuestion: document.getElementById('btn-play-question'),
-    btnPlayAnswerAll: document.getElementById('btn-play-answer-all'),
-    btnPlayAnswerGuide: document.getElementById('btn-play-answer-guide'),
-    btnPlayChoices: document.getElementById('btn-play-choices'),
-    btnRepeat: document.getElementById('btn-repeat'),
-    btnPauseResume: document.getElementById('btn-pause-resume'),
-    btnStopSpeech: document.getElementById('btn-stop-speech'),
-
-    btnPrevQuestion: document.getElementById('btn-prev-question'),
-    btnNextQuestion: document.getElementById('btn-next-question'),
+    btnBackSubjects: document.getElementById('btn-back-subjects'),
     btnPrevPage: document.getElementById('btn-prev-page'),
     btnNextPage: document.getElementById('btn-next-page'),
+    examPageBadge: document.getElementById('exam-page-badge'),
+    speechStatusBadge: document.getElementById('speech-status-badge'),
+    speechRateSelect: document.getElementById('speech-rate'),
 
-    pdfViewerLabel: document.getElementById('pdf-viewer-label'),
+    btnPlay: document.getElementById('btn-play'),
+    btnPauseResume: document.getElementById('btn-pause-resume'),
+    btnStop: document.getElementById('btn-stop'),
+    btnPrevZone: document.getElementById('btn-prev-zone'),
+    btnNextZone: document.getElementById('btn-next-zone'),
+
+    examStageWrapper: document.getElementById('exam-stage-wrapper'),
+    pdfStage: document.getElementById('pdf-stage'),
     pdfCanvas: document.getElementById('pdf-canvas'),
     pdfOverlayLayer: document.getElementById('pdf-overlay-layer'),
-    pdfLoadingMsg: document.getElementById('pdf-loading-msg')
+    pdfLoadingMsg: document.getElementById('pdf-loading-msg'),
+
+    btnBottomPrev: document.getElementById('btn-bottom-prev'),
+    btnBottomNext: document.getElementById('btn-bottom-next'),
+    navToast: document.getElementById('nav-toast')
   };
 
   /**
@@ -86,8 +86,8 @@
    */
   async function init() {
     initVoices();
-    initSpeechRecognition();
     bindEvents();
+    updateSpeechUI();
     await loadSubjects();
   }
 
@@ -101,6 +101,21 @@
     };
     refreshVoices();
     window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+  }
+
+  /**
+   * iOS / iPadOS Safari 向けに初回ユーザー操作時に無音発話で音声再生をアンロックする
+   */
+  function unlockSpeechAudio() {
+    if (state.audioUnlocked || !('speechSynthesis' in window)) return;
+    try {
+      const utterance = new SpeechSynthesisUtterance('');
+      utterance.volume = 0;
+      window.speechSynthesis.speak(utterance);
+      state.audioUnlocked = true;
+    } catch (_) {
+      // アンロック失敗時は以降の操作で再試行する
+    }
   }
 
   /**
@@ -140,10 +155,9 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className =
-        'flex flex-col items-start gap-2 rounded-xl border-2 border-slate-600 bg-slate-800 p-5 text-left shadow-md transition hover:border-sky-400 hover:bg-slate-750 focus:outline-none focus:ring-2 focus:ring-amber-400';
+        'flex flex-col items-start gap-2 rounded-xl border-2 border-slate-600 bg-slate-800 p-5 text-left shadow-md transition hover:border-sky-400 hover:bg-slate-700/80 focus:outline-none focus:ring-2 focus:ring-amber-400';
 
       const shortcutNumber = idx + 1;
-      const keywordsText = (subject.voiceKeywords || [subject.name]).join('・');
 
       const headerRow = document.createElement('div');
       headerRow.className = 'flex w-full items-center justify-between gap-2';
@@ -164,21 +178,19 @@
       titleEl.className = 'text-sm text-slate-300 leading-snug';
       titleEl.textContent = subject.title || '';
 
-      const voiceEl = document.createElement('p');
-      voiceEl.className = 'mt-1 text-xs font-medium text-emerald-300';
-      voiceEl.textContent = `音声コマンド: 「${keywordsText}」`;
-
       btn.appendChild(headerRow);
       btn.appendChild(titleEl);
-      btn.appendChild(voiceEl);
 
-      btn.addEventListener('click', () => selectSubject(subject));
+      btn.addEventListener('click', () => {
+        unlockSpeechAudio();
+        selectSubject(subject);
+      });
       dom.subjectList.appendChild(btn);
     });
   }
 
   /**
-   * 科目を選択してテスト演習ビューへ遷移する
+   * 科目を選択してテスト演習ビュー（1面固定）へ遷移する
    */
   async function selectSubject(subject) {
     if (!subject) return;
@@ -186,16 +198,19 @@
 
     state.currentSubject = subject;
     state.pageIndex = 0;
-    state.questionIndex = 0;
-    state.mode = 'question';
+    state.zoneIndex = -1; // ページ表示直後は未選択状態
     state.pdfDoc = null;
     state.renderedPageNumber = null;
+    state.renderedStageWidth = 0;
 
+    // 共通ヘッダーを隠し、テスト演習ビューを全画面1面固定で表示
+    dom.appHeader.classList.add('hidden');
+    document.body.classList.add('exam-active');
+    dom.appMain.className = 'h-[100dvh] w-full overflow-hidden p-0';
     dom.viewSubjects.classList.add('hidden');
     dom.viewExam.classList.remove('hidden');
     dom.examSubjectTitle.textContent = subject.title || subject.name;
 
-    // PDF読み込み開始表示
     dom.pdfLoadingMsg.textContent = 'PDFと問題データを読み込み中...';
     dom.pdfLoadingMsg.classList.remove('hidden');
 
@@ -206,175 +221,118 @@
       }
       state.examData = await res.json();
 
-      // PDFロード（PDF.jsが読み込まれている場合）
       if (window.pdfjsLib && subject.pdfPath) {
         try {
           const loadingTask = window.pdfjsLib.getDocument(subject.pdfPath);
           state.pdfDoc = await loadingTask.promise;
         } catch (pdfErr) {
           console.error('PDFの読み込みに失敗しました:', pdfErr);
-          dom.pdfLoadingMsg.textContent = 'PDFの読み込みに失敗しました（テキスト表示・音声操作は利用可能です）';
+          dom.pdfLoadingMsg.textContent =
+            'PDFの読み込みに失敗しました（領域タップ操作は利用可能です）';
         }
       } else {
         dom.pdfLoadingMsg.textContent = 'PDF表示ライブラリが利用できません';
       }
 
-      renderExamState();
-
-      const { page, question } = getCurrentContext();
-      if (page && question) {
-        const intro = `${subject.name}を開始します。${page.pageNumber}ページ、${buildQuestionSpeech(
-          page,
-          question,
-          true
-        )}`;
-        speakText(intro);
-      }
+      // レイアウト確定後にステージサイズ計算と描画を実行
+      window.requestAnimationFrame(() => {
+        renderExamState();
+        const totalPages = state.examData?.pages?.length || 0;
+        announce(
+          `${subject.name}を開きました。ページ 1 / ${totalPages}。紙面の領域をタップするか、再生ボタンで読み上げを開始できます。`
+        );
+      });
     } catch (err) {
       console.error('科目データの読み込みに失敗しました:', err);
+      dom.pdfLoadingMsg.textContent = '問題データの読み込みに失敗しました';
       announce('問題データの読み込みに失敗しました。');
-      speakText('問題データの読み込みに失敗しました。', { saveForRepeat: false });
     }
   }
 
   /**
-   * 現在のページと設問オブジェクトを取得する
+   * 現在のページオブジェクトを取得する
    */
-  function getCurrentContext() {
+  function getCurrentPage() {
     if (!state.examData || !Array.isArray(state.examData.pages)) {
-      return { page: null, question: null };
+      return null;
     }
-    const page = state.examData.pages[state.pageIndex] || null;
-    const question =
-      page && Array.isArray(page.questions)
-        ? page.questions[state.questionIndex] || null
-        : null;
-    return { page, question };
+    return state.examData.pages[state.pageIndex] || null;
   }
 
   /**
-   * テスト演習ビュー全体の表示・ハイライト・aria-liveを更新する
+   * 現在選択中のゾーンオブジェクトを取得する（未選択時は null）
+   */
+  function getCurrentZone() {
+    const page = getCurrentPage();
+    if (!page || !Array.isArray(page.zones) || state.zoneIndex < 0) {
+      return null;
+    }
+    return page.zones[state.zoneIndex] || null;
+  }
+
+  /**
+   * テスト演習ビューの状態表示・ボタン有効状態・PDF描画・ゾーンを更新する
    */
   function renderExamState() {
-    const { page, question } = getCurrentContext();
-    if (!page || !question) return;
+    const page = getCurrentPage();
+    if (!page) return;
 
     const totalPages = state.examData.pages.length;
-    const isQuestionMode = state.mode === 'question';
-    const modeLabel = isQuestionMode ? '問題モード' : '解答欄モード';
+    dom.examPageBadge.textContent = `P${page.pageNumber} / ${totalPages}`;
 
-    // ステータスバッジ更新
-    dom.examPageBadge.textContent = `ページ ${page.pageNumber} / ${totalPages}${
-      page.pageLabel ? ` (${page.pageLabel})` : ''
-    }`;
-    dom.examQuestionBadge.textContent = `大問題${page.sectionNumber} ${question.number}`;
-    dom.examModeBadge.textContent = modeLabel;
-    dom.examModeBadge.className = isQuestionMode
-      ? 'rounded-md bg-sky-700 px-3 py-1 text-sm font-bold text-white'
-      : 'rounded-md bg-emerald-700 px-3 py-1 text-sm font-bold text-white';
+    dom.btnPrevPage.disabled = state.pageIndex <= 0;
+    dom.btnNextPage.disabled = state.pageIndex >= totalPages - 1;
 
-    // モード切替ボタンのスタイル・ARIA更新
-    dom.btnModeQuestion.setAttribute('aria-pressed', String(isQuestionMode));
-    dom.btnModeAnswer.setAttribute('aria-pressed', String(!isQuestionMode));
-    dom.btnModeQuestion.className = isQuestionMode
-      ? 'rounded-xl border-2 border-sky-400 bg-sky-700 px-4 py-3 text-base font-bold text-white shadow transition hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-amber-400'
-      : 'rounded-xl border-2 border-slate-600 bg-slate-800 px-4 py-3 text-base font-bold text-slate-200 shadow transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400';
-    dom.btnModeAnswer.className = !isQuestionMode
-      ? 'rounded-xl border-2 border-emerald-400 bg-emerald-700 px-4 py-3 text-base font-bold text-white shadow transition hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-amber-400'
-      : 'rounded-xl border-2 border-slate-600 bg-slate-800 px-4 py-3 text-base font-bold text-slate-200 shadow transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400';
-
-    // テキスト表示更新
-    dom.sectionInstructionText.textContent = page.sectionInstruction || '';
-    dom.questionNumberDisplay.textContent = `大問題${page.sectionNumber} ${question.number}`;
-    dom.questionTextDisplay.textContent = question.questionText || '';
-    dom.answerAreaDisplay.textContent = question.answerAreaText || '';
-
-    // パネル表示切り替え
-    dom.panelQuestion.classList.toggle('hidden', !isQuestionMode);
-    dom.panelAnswer.classList.toggle('hidden', isQuestionMode);
-
-    // 選択肢一覧描画（設問固有の選択肢またはページ共通の選択肢）
-    renderChoicesList(page, question);
-
-    // 移動ボタンの有効・無効更新
-    const isFirstQuestion = state.pageIndex === 0 && state.questionIndex === 0;
-    const isLastPage = state.pageIndex >= totalPages - 1;
-    const isLastQuestion =
-      isLastPage && state.questionIndex >= page.questions.length - 1;
-
-    dom.btnPrevQuestion.disabled = isFirstQuestion;
-    dom.btnNextQuestion.disabled = isLastQuestion;
-    dom.btnPrevPage.disabled = state.pageIndex === 0;
-    dom.btnNextPage.disabled = isLastPage;
-
-    // PDF描画とハイライト更新
-    dom.pdfViewerLabel.textContent = `P${page.pageNumber}${
-      page.pageLabel ? ` (${page.pageLabel})` : ''
-    }`;
+    renderZoneButtons();
     renderPdfPage(page.pageNumber);
-
-    // スクリーンリーダー通知
-    const subjectName = state.currentSubject ? state.currentSubject.name : '';
-    announce(
-      `${subjectName}、ページ ${page.pageNumber}、大問題${page.sectionNumber} ${question.number}、${modeLabel}`
-    );
   }
 
   /**
-   * 選択肢リストを描画する
+   * ステージラッパーの空き領域から PDF アスペクト比を維持した最大サイズを算出し適用する
    */
-  function renderChoicesList(page, question) {
-    dom.choicesList.innerHTML = '';
-    const hasOwnChoices = Array.isArray(question.choices) && question.choices.length > 0;
-    const hasSharedChoices =
-      Array.isArray(page.sharedChoices) && page.sharedChoices.length > 0;
-    const choices = hasOwnChoices
-      ? question.choices
-      : hasSharedChoices
-      ? page.sharedChoices
-      : [];
+  function resizePdfStage() {
+    const wrapper = dom.examStageWrapper;
+    if (!wrapper) return { width: 0, height: 0 };
 
-    if (choices.length === 0) {
-      dom.choicesHeading.textContent = '選択肢なし';
-      return;
+    const styles = window.getComputedStyle(wrapper);
+    const padX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+    const padY = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+    const availW = Math.max(wrapper.clientWidth - padX, 120);
+    const availH = Math.max(wrapper.clientHeight - padY, 120);
+    const aspect = state.pdfPageAspect || 210 / 297;
+
+    let stageW = availW;
+    let stageH = stageW / aspect;
+    if (stageH > availH) {
+      stageH = availH;
+      stageW = stageH * aspect;
     }
 
-    dom.choicesHeading.textContent = hasOwnChoices
-      ? '選択肢'
-      : '共通選択肢（ア〜コ）';
+    const width = Math.max(100, Math.floor(stageW));
+    const height = Math.max(100, Math.floor(stageH));
 
-    choices.forEach((choice) => {
-      const li = document.createElement('li');
-      li.className =
-        'flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-base text-white';
+    dom.pdfStage.style.width = `${width}px`;
+    dom.pdfStage.style.height = `${height}px`;
 
-      const sym = document.createElement('span');
-      sym.className = 'font-bold text-amber-300';
-      sym.textContent = `${choice.symbol}.`;
-
-      const txt = document.createElement('span');
-      txt.className = 'font-medium';
-      txt.textContent = choice.text;
-
-      li.appendChild(sym);
-      li.appendChild(txt);
-      dom.choicesList.appendChild(li);
-    });
+    return { width, height };
   }
 
   /**
-   * PDFの指定ページをCanvasに描画し、ハイライトオーバーレイを更新する
+   * PDFの指定ページを高精細（Retina対応）でCanvasに描画する
    */
-  async function renderPdfPage(pageNumber) {
+  async function renderPdfPage(pageNumber, forceRedraw = false) {
     if (!state.pdfDoc) {
-      updatePdfOverlay();
+      resizePdfStage();
       return;
     }
 
-    // 同一ページならPDF再描画をスキップしてハイライトのみ更新
-    if (state.renderedPageNumber === pageNumber) {
+    const { width: stageWBefore } = resizePdfStage();
+    if (
+      !forceRedraw &&
+      state.renderedPageNumber === pageNumber &&
+      Math.abs(state.renderedStageWidth - stageWBefore) < 4
+    ) {
       dom.pdfLoadingMsg.classList.add('hidden');
-      updatePdfOverlay();
       return;
     }
 
@@ -395,11 +353,18 @@
       const pdfPage = await state.pdfDoc.getPage(pageNumber);
       if (token !== state.renderToken) return;
 
-      const viewport = pdfPage.getViewport({ scale: 1.6 });
+      const baseViewport = pdfPage.getViewport({ scale: 1 });
+      state.pdfPageAspect = baseViewport.width / baseViewport.height;
+      const { width: stageW } = resizePdfStage();
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const scale = (stageW * dpr) / baseViewport.width;
+      const viewport = pdfPage.getViewport({ scale });
+
       const canvas = dom.pdfCanvas;
       const ctx = canvas.getContext('2d');
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
 
       const renderTask = pdfPage.render({
         canvasContext: ctx,
@@ -410,9 +375,9 @@
 
       if (token !== state.renderToken) return;
       state.renderedPageNumber = pageNumber;
+      state.renderedStageWidth = stageW;
       state.currentRenderTask = null;
       dom.pdfLoadingMsg.classList.add('hidden');
-      updatePdfOverlay();
     } catch (err) {
       if (err && err.name === 'RenderingCancelledException') return;
       console.error('PDF描画エラー:', err);
@@ -421,58 +386,57 @@
   }
 
   /**
-   * 現在のモード・設問に応じたPDF上のハイライト枠を描画する
+   * 現在ページの zones 配列から透明タップボタン群を生成・配置する
    */
-  function updatePdfOverlay() {
+  function renderZoneButtons() {
     dom.pdfOverlayLayer.innerHTML = '';
-    const { page, question } = getCurrentContext();
-    if (!page || !question) return;
+    const page = getCurrentPage();
+    if (!page || !Array.isArray(page.zones)) return;
 
-    if (state.mode === 'question') {
-      if (question.questionBox) {
-        appendHighlightBox(
-          question.questionBox,
-          'pdf-highlight-question',
-          `問題 ${question.number}`
-        );
+    page.zones.forEach((zone, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pdf-zone-btn';
+      btn.dataset.zoneIndex = String(idx);
+      btn.dataset.zoneType = zone.type || 'question';
+      btn.setAttribute('aria-label', zone.label || `領域 ${idx + 1}`);
+      btn.setAttribute('aria-pressed', String(idx === state.zoneIndex));
+
+      if (idx === state.zoneIndex) {
+        btn.classList.add('is-active');
       }
-    } else {
-      if (page.sharedChoicesBox) {
-        appendHighlightBox(
-          page.sharedChoicesBox,
-          'pdf-highlight-choices',
-          '共通選択肢'
-        );
+
+      if (zone.box) {
+        btn.style.left = `${zone.box.x}%`;
+        btn.style.top = `${zone.box.y}%`;
+        btn.style.width = `${zone.box.w}%`;
+        btn.style.height = `${zone.box.h}%`;
       }
-      if (question.answerBox) {
-        appendHighlightBox(
-          question.answerBox,
-          'pdf-highlight-answer',
-          `解答欄 ${question.number}`
-        );
-      }
-    }
+
+      btn.addEventListener('click', (e) => {
+        if (Date.now() < state.swipeSuppressUntil) {
+          e.preventDefault();
+          return;
+        }
+        unlockSpeechAudio();
+        selectAndPlayZone(idx);
+      });
+
+      dom.pdfOverlayLayer.appendChild(btn);
+    });
   }
 
   /**
-   * パーセンテージ座標からハイライト枠要素を生成してオーバーレイ層に追加する
+   * オーバーレイ上のハイライト状態のみを更新する（DOM再生成を避けてフォーカス維持）
    */
-  function appendHighlightBox(box, variantClass, labelText) {
-    const el = document.createElement('div');
-    el.className = `pdf-highlight-box ${variantClass}`;
-    el.style.left = `${box.x}%`;
-    el.style.top = `${box.y}%`;
-    el.style.width = `${box.w}%`;
-    el.style.height = `${box.h}%`;
-
-    if (labelText) {
-      const tag = document.createElement('span');
-      tag.className = 'pdf-highlight-tag';
-      tag.textContent = labelText;
-      el.appendChild(tag);
-    }
-
-    dom.pdfOverlayLayer.appendChild(el);
+  function updateZoneHighlight() {
+    const buttons = dom.pdfOverlayLayer.querySelectorAll('.pdf-zone-btn');
+    buttons.forEach((btn) => {
+      const idx = Number(btn.dataset.zoneIndex);
+      const isActive = idx === state.zoneIndex;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
   }
 
   /**
@@ -514,11 +478,6 @@
 
     return segments;
   }
-
-  // 音声合成エンジンが誤読しやすい英単語の発音補正マップ（表示テキストには影響しない）
-  const ENGLISH_PRONUNCIATION_MAP = {
-    combine: 'kuhm-bine'
-  };
 
   /**
    * 英語テキストに発音補正を適用する
@@ -576,20 +535,50 @@
   }
 
   /**
-   * 読み上げ状態インジケータを更新する
+   * 再生状態バッジと「一時停止 / 再開」ボタンの表示を同期する
    */
-  function updateSpeechIndicator(text) {
-    dom.speechStatusIndicator.textContent = text;
+  function updateSpeechUI() {
+    if (state.isPaused) {
+      dom.speechStatusBadge.textContent = '一時停止';
+      dom.speechStatusBadge.className =
+        'rounded bg-amber-600 px-1.5 py-0.5 text-[10px] sm:text-xs font-bold text-white';
+
+      dom.btnPauseResume.textContent = '▶ 再開';
+      dom.btnPauseResume.className =
+        'whitespace-nowrap rounded-lg border border-emerald-400/70 bg-emerald-700 px-0.5 py-2 sm:px-3 text-[10px] sm:text-sm font-bold text-white transition hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-amber-400';
+      return;
+    }
+
+    dom.btnPauseResume.textContent = '⏸ 一時停止';
+    dom.btnPauseResume.className =
+      'whitespace-nowrap rounded-lg border border-amber-500/70 bg-amber-700 px-0.5 py-2 sm:px-3 text-[10px] sm:text-sm font-bold text-white transition hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400';
+
+    if (state.isPreparing) {
+      dom.speechStatusBadge.textContent = '準備中...';
+      dom.speechStatusBadge.className =
+        'rounded bg-sky-800 px-1.5 py-0.5 text-[10px] sm:text-xs font-bold text-sky-100';
+    } else if (state.isSpeaking) {
+      dom.speechStatusBadge.textContent = '再生中';
+      dom.speechStatusBadge.className =
+        'rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] sm:text-xs font-bold text-white';
+    } else {
+      dom.speechStatusBadge.textContent = '待機中';
+      dom.speechStatusBadge.className =
+        'rounded bg-slate-700 px-1.5 py-0.5 text-[10px] sm:text-xs font-bold text-slate-200';
+    }
   }
 
   /**
-   * 読み上げを完全に停止する
+   * 読み上げおよび待機タイマーを完全に停止する
    */
   function stopSpeech() {
     state.speechSessionId += 1;
+    state.isPreparing = false;
     state.isSpeaking = false;
     state.isPaused = false;
-    state.pendingSpeakAfterPause = null;
+    state.segments = [];
+    state.currentSegmentIndex = 0;
+
     if (state.speechDelayTimer) {
       clearTimeout(state.speechDelayTimer);
       state.speechDelayTimer = null;
@@ -597,19 +586,79 @@
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
-    updateSpeechIndicator('停止中');
+    updateSpeechUI();
   }
 
   /**
-   * 日英混在テキストをキューで順番に読み上げる
+   * 現在のセッションおよびセグメント位置から日英混在の連続読み上げを行う
    */
-  function speakText(text, options = {}) {
-    const { saveForRepeat = true } = options;
-    if (!text) return;
+  function speakFromCurrentSegment(sessionId) {
+    if (sessionId !== state.speechSessionId || state.isPaused) return;
 
-    if (saveForRepeat) {
-      state.lastSpokenText = text;
+    if (state.currentSegmentIndex >= state.segments.length) {
+      state.isPreparing = false;
+      state.isSpeaking = false;
+      state.isPaused = false;
+      state.segments = [];
+      state.currentSegmentIndex = 0;
+      updateSpeechUI();
+      return;
     }
+
+    const idx = state.currentSegmentIndex;
+    const prevSeg = idx > 0 ? state.segments[idx - 1] : null;
+    const seg = state.segments[idx];
+
+    // 直前セグメントが存在し、かつ日本語→英語へ切り替わるときのみ 1 秒の無音ポーズを入れる
+    const needsEnglishDelay = Boolean(prevSeg && !prevSeg.isEnglish && seg.isEnglish);
+
+    const startUtterance = () => {
+      if (sessionId !== state.speechSessionId || state.isPaused) return;
+
+      const speakTargetText = seg.isEnglish
+        ? applyEnglishPronunciationFixes(seg.text)
+        : seg.text;
+      const utterance = new SpeechSynthesisUtterance(speakTargetText);
+      utterance.lang = seg.lang;
+      // 英語パートのみ読み上げ速度を90%にする
+      utterance.rate = seg.isEnglish ? state.speechRate * 0.9 : state.speechRate;
+      // 英語パートを最大音量(1.0)、日本語パートを0.75にして英語を相対的に大きく聞かせる
+      utterance.volume = seg.isEnglish ? 1.0 : 0.75;
+
+      const voice = pickVoice(seg.lang);
+      if (voice) {
+        utterance.voice = voice;
+      }
+
+      const handleDone = () => {
+        // 一時停止（cancel）または別セッション切替時はインデックスを進めない
+        if (sessionId !== state.speechSessionId || state.isPaused) return;
+        state.currentSegmentIndex += 1;
+        speakFromCurrentSegment(sessionId);
+      };
+
+      utterance.onend = handleDone;
+      utterance.onerror = handleDone;
+
+      window.speechSynthesis.speak(utterance);
+    };
+
+    if (needsEnglishDelay) {
+      state.speechDelayTimer = window.setTimeout(() => {
+        state.speechDelayTimer = null;
+        if (sessionId !== state.speechSessionId || state.isPaused) return;
+        startUtterance();
+      }, JA_TO_EN_PAUSE_MS);
+    } else {
+      startUtterance();
+    }
+  }
+
+  /**
+   * 指定されたテキストを「1秒無音ディレイ」後に読み上げ開始する
+   */
+  function speakTextWithDelay(text) {
+    if (!text) return;
 
     if (!('speechSynthesis' in window)) {
       announce(text);
@@ -625,364 +674,224 @@
 
     if (segments.length === 0) return;
 
-    state.isSpeaking = true;
+    state.segments = segments;
+    state.currentSegmentIndex = 0;
+    state.isPreparing = true;
+    state.isSpeaking = false;
     state.isPaused = false;
-    updateSpeechIndicator('読み上げ中...');
+    updateSpeechUI();
 
-    let idx = 0;
-
-    const speakNext = () => {
-      if (sessionId !== state.speechSessionId) return;
-      if (idx >= segments.length) {
-        state.isSpeaking = false;
-        state.isPaused = false;
-        state.pendingSpeakAfterPause = null;
-        updateSpeechIndicator('停止中');
-        return;
-      }
-
-      const prevSeg = idx > 0 ? segments[idx - 1] : null;
-      const seg = segments[idx++];
-      const needsEnglishDelay = seg.isEnglish && (!prevSeg || !prevSeg.isEnglish);
-
-      const startUtterance = () => {
-        if (sessionId !== state.speechSessionId) return;
-        if (state.isPaused) {
-          state.pendingSpeakAfterPause = startUtterance;
-          return;
-        }
-
-        const speakTargetText = seg.isEnglish
-          ? applyEnglishPronunciationFixes(seg.text)
-          : seg.text;
-        const utterance = new SpeechSynthesisUtterance(speakTargetText);
-        utterance.lang = seg.lang;
-        // 英語パートのみ読み上げ速度を90%にする
-        utterance.rate = seg.isEnglish ? state.speechRate * 0.9 : state.speechRate;
-        // 英語パートを最大音量(1.0)、日本語パートを0.75にして英語を相対的に大きく聞かせる
-        utterance.volume = seg.isEnglish ? 1.0 : 0.75;
-
-        const voice = pickVoice(seg.lang);
-        if (voice) {
-          utterance.voice = voice;
-        }
-
-        utterance.onend = () => {
-          if (sessionId !== state.speechSessionId) return;
-          speakNext();
-        };
-
-        utterance.onerror = () => {
-          if (sessionId !== state.speechSessionId) return;
-          speakNext();
-        };
-
-        window.speechSynthesis.speak(utterance);
-      };
-
-      if (needsEnglishDelay) {
-        // 日本語から英語へ切り替わる際は1秒の無音を入れてから発話する
-        state.speechDelayTimer = window.setTimeout(() => {
-          state.speechDelayTimer = null;
-          startUtterance();
-        }, 1000);
-      } else {
-        startUtterance();
-      }
-    };
-
-    speakNext();
+    state.speechDelayTimer = window.setTimeout(() => {
+      state.speechDelayTimer = null;
+      if (sessionId !== state.speechSessionId || state.isPaused) return;
+      state.isPreparing = false;
+      state.isSpeaking = true;
+      updateSpeechUI();
+      speakFromCurrentSegment(sessionId);
+    }, INITIAL_SPEECH_DELAY_MS);
   }
 
   /**
-   * 読み上げの一時停止／再開を切り替える（Spaceキー対応）
+   * 読み上げの一時停止／再開を切り替える（セグメント記憶方式でiOS Safariに対応）
    */
   function togglePauseResume() {
-    if (!('speechSynthesis' in window)) return;
+    if (!('speechSynthesis' in window)) {
+      playCurrentOrFirstZone();
+      return;
+    }
 
     if (state.isPaused) {
       state.isPaused = false;
-      updateSpeechIndicator('読み上げ中...');
-      if (state.pendingSpeakAfterPause) {
-        const cb = state.pendingSpeakAfterPause;
-        state.pendingSpeakAfterPause = null;
-        cb();
+      if (state.segments.length > 0 && state.currentSegmentIndex < state.segments.length) {
+        state.isPreparing = false;
+        state.isSpeaking = true;
+        updateSpeechUI();
+        speakFromCurrentSegment(state.speechSessionId);
       } else {
-        window.speechSynthesis.resume();
+        playCurrentOrFirstZone();
       }
       return;
     }
 
-    if (state.isSpeaking || window.speechSynthesis.speaking) {
-      window.speechSynthesis.pause();
+    if (state.isPreparing || state.isSpeaking) {
+      if (state.speechDelayTimer) {
+        clearTimeout(state.speechDelayTimer);
+        state.speechDelayTimer = null;
+      }
+      if (state.isPreparing) {
+        // 開始前1秒ディレイ中の停止は先頭セグメントから再開できるようにする
+        state.currentSegmentIndex = 0;
+      }
       state.isPaused = true;
-      updateSpeechIndicator('一時停止中');
+      state.isPreparing = false;
+      state.isSpeaking = false;
+      // cancel() による onerror/onend がインデックスを進めないよう isPaused=true の後で実行
+      window.speechSynthesis.cancel();
+      updateSpeechUI();
       return;
     }
 
-    // 停止中なら直前の内容をリピート再生
-    if (state.lastSpokenText) {
-      speakText(state.lastSpokenText);
-    }
+    // 停止中（待機中）に押した場合は現在領域を再生
+    playCurrentOrFirstZone();
   }
 
   /**
-   * 問題モード用の読み上げ文を組み立てる
+   * 現在ページの指定インデックスのゾーンを選択・ハイライトし、1秒後に読み上げる
    */
-  function buildQuestionSpeech(page, question, isFirstInSection) {
-    const baseSpeech = question.speechText || question.questionText || '';
-    const needsInstruction =
-      isFirstInSection &&
-      page.sectionInstruction &&
-      !baseSpeech.includes('答えなさい') &&
-      !baseSpeech.includes('選び');
+  function selectAndPlayZone(zoneIndex) {
+    const page = getCurrentPage();
+    if (!page || !Array.isArray(page.zones) || page.zones.length === 0) return;
+    if (zoneIndex < 0 || zoneIndex >= page.zones.length) return;
 
-    if (!needsInstruction) {
-      return baseSpeech;
-    }
+    state.zoneIndex = zoneIndex;
+    updateZoneHighlight();
 
-    // 先頭の大問番号を省き、( ) を「かっこ」へ置換して自然に読ませる
-    const cleanedInstruction = page.sectionInstruction
-      .replace(/^\d+\s*/, '')
-      .replace(/\(\s*\)/g, 'かっこ')
-      .replace(/（\s*）/g, 'かっこ');
-
-    return `だいもんだい${page.sectionNumber}の指示。${cleanedInstruction} ${baseSpeech}`;
+    const zone = page.zones[zoneIndex];
+    announce(zone.label || '');
+    speakTextWithDelay(zone.speechText);
   }
 
   /**
-   * 選択肢のみの読み上げ文を組み立てる
+   * 現在選択中の領域を再生（未選択時は現在ページの先頭領域を選択して再生）
    */
-  function buildChoicesSpeech(page, question) {
-    const choices =
-      (Array.isArray(question.choices) && question.choices.length > 0
-        ? question.choices
-        : page.sharedChoices) || [];
+  function playCurrentOrFirstZone() {
+    const page = getCurrentPage();
+    if (!page || !Array.isArray(page.zones) || page.zones.length === 0) return;
 
-    if (choices.length === 0) {
-      return '選択肢はありません。';
-    }
-
-    const itemsText = choices
-      .map((c) => `${c.symbol}、 ${c.text}。`)
-      .join(' ');
-    return `選択肢を読み上げます。${itemsText}`;
+    const targetIndex = state.zoneIndex >= 0 ? state.zoneIndex : 0;
+    selectAndPlayZone(targetIndex);
   }
 
   /**
-   * 解答欄案内のみの読み上げ文を組み立てる
+   * 次の問題（領域）へ移動し、1秒後に読み上げる
    */
-  function buildAnswerGuideSpeech(page, question) {
-    const raw = question.answerAreaText || '';
-    if (!raw) return '解答欄の案内はありません。';
+  function nextZone() {
+    const page = getCurrentPage();
+    if (!page || !Array.isArray(page.zones)) return;
 
-    // P2のようにanswerAreaText内に選択肢が埋め込まれている場合は選択肢部分を除く
-    const stripped = raw
-      .replace(/選択肢を読み上げます。.*?(?=記号を|$)/, '')
-      .trim();
-    return stripped || raw;
-  }
-
-  /**
-   * 解答欄案内＋選択肢の読み上げ文を組み立てる
-   */
-  function buildAnswerAllSpeech(page, question) {
-    const raw = question.answerAreaText || '';
-    if (raw.includes('選択肢を読み上げます')) {
-      return raw;
-    }
-    const choicesSpeech = buildChoicesSpeech(page, question);
-    return raw ? `${raw} ${choicesSpeech}` : choicesSpeech;
-  }
-
-  /**
-   * 問題モードへ切り替えて問題文を読み上げる
-   */
-  function switchToQuestionModeAndSpeak() {
-    const { page, question } = getCurrentContext();
-    if (!page || !question) return;
-
-    state.mode = 'question';
-    renderExamState();
-    speakText(buildQuestionSpeech(page, question, state.questionIndex === 0));
-  }
-
-  /**
-   * 解答欄モードへ切り替えて解答欄＋選択肢を読み上げる
-   */
-  function switchToAnswerModeAndSpeak() {
-    const { page, question } = getCurrentContext();
-    if (!page || !question) return;
-
-    state.mode = 'answer';
-    renderExamState();
-    speakText(buildAnswerAllSpeech(page, question));
-  }
-
-  /**
-   * 解答欄案内のみを読み上げる
-   */
-  function playAnswerGuideOnly() {
-    const { page, question } = getCurrentContext();
-    if (!page || !question) return;
-
-    state.mode = 'answer';
-    renderExamState();
-    speakText(buildAnswerGuideSpeech(page, question));
-  }
-
-  /**
-   * 選択肢のみを読み上げる
-   */
-  function playChoicesOnly() {
-    const { page, question } = getCurrentContext();
-    if (!page || !question) return;
-
-    state.mode = 'answer';
-    renderExamState();
-    speakText(buildChoicesSpeech(page, question));
-  }
-
-  /**
-   * 直前に読み上げた内容をリピート再生する
-   */
-  function repeatLastSpeech() {
-    if (state.lastSpokenText) {
-      speakText(state.lastSpokenText);
+    // 未選択状態から「次の問題」を実行した場合は現在ページの先頭領域を選択して再生
+    if (state.zoneIndex < 0) {
+      if (page.zones.length > 0) {
+        selectAndPlayZone(0);
+      }
       return;
     }
-    if (state.mode === 'question') {
-      switchToQuestionModeAndSpeak();
-    } else {
-      switchToAnswerModeAndSpeak();
-    }
-  }
 
-  /**
-   * 次の小問へ移動（ページ末尾なら次ページの先頭へ）
-   */
-  function nextQuestion() {
-    const { page } = getCurrentContext();
-    if (!page) return;
-
-    if (state.questionIndex < page.questions.length - 1) {
-      state.questionIndex += 1;
-      state.mode = 'question';
-      renderExamState();
-      const ctx = getCurrentContext();
-      speakText(buildQuestionSpeech(ctx.page, ctx.question, false));
+    if (state.zoneIndex < page.zones.length - 1) {
+      selectAndPlayZone(state.zoneIndex + 1);
       return;
     }
 
     if (state.pageIndex < state.examData.pages.length - 1) {
+      stopSpeech();
       state.pageIndex += 1;
-      state.questionIndex = 0;
-      state.mode = 'question';
+      state.zoneIndex = 0;
       renderExamState();
-      const ctx = getCurrentContext();
-      speakText(
-        `${ctx.page.pageNumber}ページ目へ移動します。${buildQuestionSpeech(
-          ctx.page,
-          ctx.question,
-          true
-        )}`
-      );
+      const nextPageObj = getCurrentPage();
+      if (nextPageObj && nextPageObj.zones.length > 0) {
+        const zone = nextPageObj.zones[0];
+        announce(`ページ ${nextPageObj.pageNumber}。${zone.label || ''}`);
+        speakTextWithDelay(zone.speechText);
+      }
       return;
     }
 
-    announce('最後の設問です。');
-    speakText('最後の設問です。', { saveForRepeat: false });
+    showNavToast('最後の問題です');
+    announce('最後の問題です。');
   }
 
   /**
-   * 前の小問へ移動（ページ先頭なら前ページの末尾へ）
+   * 前の問題（領域）へ移動し、1秒後に読み上げる
    */
-  function prevQuestion() {
-    const { page } = getCurrentContext();
-    if (!page) return;
+  function prevZone() {
+    const page = getCurrentPage();
+    if (!page || !Array.isArray(page.zones)) return;
 
-    if (state.questionIndex > 0) {
-      state.questionIndex -= 1;
-      state.mode = 'question';
-      renderExamState();
-      const ctx = getCurrentContext();
-      speakText(
-        buildQuestionSpeech(ctx.page, ctx.question, state.questionIndex === 0)
-      );
+    // 未選択状態から「前の問題」を実行した場合：前ページがあれば前ページ末尾、1ページ目なら先頭を選択
+    if (state.zoneIndex < 0) {
+      if (state.pageIndex > 0) {
+        stopSpeech();
+        state.pageIndex -= 1;
+        const prevPageObj = getCurrentPage();
+        if (prevPageObj && prevPageObj.zones.length > 0) {
+          state.zoneIndex = prevPageObj.zones.length - 1;
+          renderExamState();
+          const zone = prevPageObj.zones[state.zoneIndex];
+          announce(`ページ ${prevPageObj.pageNumber}。${zone.label || ''}`);
+          speakTextWithDelay(zone.speechText);
+        }
+      } else if (page.zones.length > 0) {
+        selectAndPlayZone(0);
+      }
+      return;
+    }
+
+    if (state.zoneIndex > 0) {
+      selectAndPlayZone(state.zoneIndex - 1);
       return;
     }
 
     if (state.pageIndex > 0) {
+      stopSpeech();
       state.pageIndex -= 1;
-      const prevPageObj = state.examData.pages[state.pageIndex];
-      state.questionIndex = prevPageObj.questions.length - 1;
-      state.mode = 'question';
-      renderExamState();
-      const ctx = getCurrentContext();
-      speakText(
-        `${ctx.page.pageNumber}ページ目へもどります。${buildQuestionSpeech(
-          ctx.page,
-          ctx.question,
-          state.questionIndex === 0
-        )}`
-      );
+      const prevPageObj = getCurrentPage();
+      if (prevPageObj && prevPageObj.zones.length > 0) {
+        state.zoneIndex = prevPageObj.zones.length - 1;
+        renderExamState();
+        const zone = prevPageObj.zones[state.zoneIndex];
+        announce(`ページ ${prevPageObj.pageNumber}。${zone.label || ''}`);
+        speakTextWithDelay(zone.speechText);
+      }
       return;
     }
 
-    announce('最初の設問です。');
-    speakText('最初の設問です。', { saveForRepeat: false });
+    showNavToast('最初の問題です');
+    announce('最初の問題です。');
   }
 
   /**
-   * 次のページへ移動（↓キー / 「次のページ」）
+   * 指定ページへ移動する（ページ移動直後は未選択状態・自動再生なし）
+   */
+  function goToPage(targetPageIndex) {
+    if (!state.examData || !Array.isArray(state.examData.pages)) return;
+    const totalPages = state.examData.pages.length;
+    if (targetPageIndex < 0 || targetPageIndex >= totalPages) return;
+
+    stopSpeech();
+    state.pageIndex = targetPageIndex;
+    state.zoneIndex = -1; // 未選択状態（まっさらな紙面表示）
+    renderExamState();
+
+    const page = getCurrentPage();
+    if (page) {
+      announce(`ページ ${page.pageNumber} / ${totalPages}`);
+    }
+  }
+
+  /**
+   * 次のページへ移動する
    */
   function nextPage() {
     if (!state.examData) return;
     if (state.pageIndex >= state.examData.pages.length - 1) {
+      showNavToast('最後のページです');
       announce('最後のページです。');
-      speakText('最後のページです。', { saveForRepeat: false });
       return;
     }
-
-    state.pageIndex += 1;
-    state.questionIndex = 0;
-    state.mode = 'question';
-    renderExamState();
-
-    const ctx = getCurrentContext();
-    speakText(
-      `${ctx.page.pageNumber}ページ目へ移動します。${buildQuestionSpeech(
-        ctx.page,
-        ctx.question,
-        true
-      )}`
-    );
+    goToPage(state.pageIndex + 1);
   }
 
   /**
-   * 前のページへ移動（↑キー / 「前のページ」）
+   * 前のページへ移動する
    */
   function prevPage() {
     if (!state.examData) return;
     if (state.pageIndex <= 0) {
+      showNavToast('最初のページです');
       announce('最初のページです。');
-      speakText('最初のページです。', { saveForRepeat: false });
       return;
     }
-
-    state.pageIndex -= 1;
-    state.questionIndex = 0;
-    state.mode = 'question';
-    renderExamState();
-
-    const ctx = getCurrentContext();
-    speakText(
-      `${ctx.page.pageNumber}ページ目へもどります。${buildQuestionSpeech(
-        ctx.page,
-        ctx.question,
-        true
-      )}`
-    );
+    goToPage(state.pageIndex - 1);
   }
 
   /**
@@ -992,23 +901,53 @@
     stopSpeech();
     state.currentSubject = null;
     state.examData = null;
+    state.pageIndex = 0;
+    state.zoneIndex = -1;
     state.pdfDoc = null;
     state.renderedPageNumber = null;
-    state.lastSpokenText = '';
+    state.renderedStageWidth = 0;
 
     dom.viewExam.classList.add('hidden');
     dom.viewSubjects.classList.remove('hidden');
+    dom.appHeader.classList.remove('hidden');
+    document.body.classList.remove('exam-active');
+    dom.appMain.className = 'mx-auto max-w-7xl px-4 py-6';
 
     announce('科目選択画面に戻りました。');
-    speakText('科目選択画面に戻りました。', { saveForRepeat: false });
+  }
+
+  /**
+   * 下部1/4タップ領域のフラッシュ＆ミニトースト表示
+   */
+  function triggerBottomNavFeedback(btn, label) {
+    btn.classList.add('is-pressed');
+    window.setTimeout(() => {
+      btn.classList.remove('is-pressed');
+    }, 300);
+    showNavToast(label);
+  }
+
+  /**
+   * ステージ下部に短時間ミニトーストを表示する
+   */
+  function showNavToast(message) {
+    if (!dom.navToast) return;
+    dom.navToast.textContent = message;
+    dom.navToast.classList.add('is-visible');
+    if (state.toastTimer) {
+      clearTimeout(state.toastTimer);
+    }
+    state.toastTimer = window.setTimeout(() => {
+      dom.navToast.classList.remove('is-visible');
+      state.toastTimer = null;
+    }, 1000);
   }
 
   /**
    * aria-live 領域へメッセージを送出する
    */
   function announce(message) {
-    if (!dom.liveAnnouncer) return;
-    // 同じ文字列でも再読み上げされるよう一度空文字を入れる
+    if (!dom.liveAnnouncer || !message) return;
     dom.liveAnnouncer.textContent = '';
     window.setTimeout(() => {
       dom.liveAnnouncer.textContent = message;
@@ -1016,162 +955,7 @@
   }
 
   /**
-   * 音声認識（SpeechRecognition）を初期化する
-   */
-  function initSpeechRecognition() {
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-      dom.btnVoiceToggle.disabled = true;
-      dom.btnVoiceToggle.classList.add('opacity-50', 'cursor-not-allowed');
-      dom.voiceStatusText.textContent =
-        '音声認識非対応ブラウザ（キーボード操作をご利用ください）';
-      return;
-    }
-
-    const recognition = new SpeechRecognition();
-    recognition.lang = 'ja-JP';
-    recognition.continuous = true;
-    recognition.interimResults = false;
-
-    recognition.onstart = () => {
-      dom.voiceStatusText.textContent = '認識中 (ON)';
-      dom.btnVoiceToggle.classList.add('voice-listening', 'bg-rose-700', 'hover:bg-rose-600');
-      dom.btnVoiceToggle.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
-      dom.btnVoiceToggle.querySelector('span:last-child').textContent = '音声認識を停止';
-      dom.btnVoiceToggle.setAttribute('aria-pressed', 'true');
-    };
-
-    recognition.onend = () => {
-      // ユーザーがONにしている間はタイムアウト終了後も自動再開する
-      if (state.voiceEnabled) {
-        try {
-          recognition.start();
-        } catch (_) {
-          // 既に開始済みの場合は無視
-        }
-        return;
-      }
-      dom.voiceStatusText.textContent = '待機中 (OFF)';
-      dom.btnVoiceToggle.classList.remove('voice-listening', 'bg-rose-700', 'hover:bg-rose-600');
-      dom.btnVoiceToggle.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
-      dom.btnVoiceToggle.querySelector('span:last-child').textContent = '音声認識を開始';
-      dom.btnVoiceToggle.setAttribute('aria-pressed', 'false');
-    };
-
-    recognition.onerror = (event) => {
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-        state.voiceEnabled = false;
-        dom.voiceStatusText.textContent = 'マイク許可が拒否されました';
-      }
-    };
-
-    recognition.onresult = (event) => {
-      const result = event.results[event.results.length - 1];
-      if (!result || !result.isFinal) return;
-
-      const transcript = result[0].transcript.trim();
-      if (!transcript) return;
-
-      // スピーカーの読み上げ音声をマイクが拾った長文誤認識を抑制
-      if (state.isSpeaking && transcript.length > 12) {
-        return;
-      }
-
-      dom.lastRecognizedText.textContent = `認識: 「${transcript}」`;
-      handleVoiceCommand(transcript);
-    };
-
-    state.recognition = recognition;
-  }
-
-  /**
-   * 音声認識のON/OFFを切り替える
-   */
-  function toggleVoiceRecognition() {
-    if (!state.recognition) return;
-
-    if (state.voiceEnabled) {
-      state.voiceEnabled = false;
-      state.recognition.stop();
-    } else {
-      state.voiceEnabled = true;
-      try {
-        state.recognition.start();
-      } catch (err) {
-        console.warn('音声認識の開始エラー:', err);
-      }
-    }
-  }
-
-  /**
-   * 音声認識されたテキストをコマンドとして解釈・実行する
-   */
-  function handleVoiceCommand(rawText) {
-    const cmd = rawText.replace(/\s+/g, '').toLowerCase();
-
-    // 科目選択コマンドはどの画面でも受け付ける
-    const matchedSubject = state.subjects.find((subject) => {
-      const keywords = subject.voiceKeywords || [subject.name];
-      return keywords.some((kw) => cmd.includes(kw.toLowerCase()));
-    });
-
-    if (matchedSubject && !state.currentSubject) {
-      selectSubject(matchedSubject);
-      return;
-    }
-
-    // 演習画面中のコマンド
-    if (!state.currentSubject) {
-      return;
-    }
-
-    if (
-      cmd.includes('次のページ') ||
-      cmd.includes('つぎのページ') ||
-      cmd.includes('次ページ')
-    ) {
-      nextPage();
-    } else if (
-      cmd.includes('前のページ') ||
-      cmd.includes('まえのページ') ||
-      cmd.includes('前ページ')
-    ) {
-      prevPage();
-    } else if (cmd.includes('問題') || cmd.includes('もんだい')) {
-      switchToQuestionModeAndSpeak();
-    } else if (
-      cmd.includes('解答欄') ||
-      cmd.includes('かいとうらん') ||
-      cmd.includes('回答欄')
-    ) {
-      switchToAnswerModeAndSpeak();
-    } else if (
-      cmd.includes('リピート') ||
-      cmd.includes('もう一回') ||
-      cmd.includes('もういっかい') ||
-      cmd.includes('もう一度') ||
-      cmd.includes('もういちど')
-    ) {
-      repeatLastSpeech();
-    } else if (cmd.includes('次') || cmd.includes('つぎ')) {
-      nextQuestion();
-    } else if (
-      cmd.includes('もどる') ||
-      cmd.includes('戻る') ||
-      cmd.includes('前へ')
-    ) {
-      prevQuestion();
-    } else if (cmd.includes('終了') || cmd.includes('しゅうりょう')) {
-      exitToSubjects();
-    } else if (matchedSubject && matchedSubject.id !== state.currentSubject.id) {
-      selectSubject(matchedSubject);
-    }
-  }
-
-  /**
-   * UIボタンおよびキーボードイベントを紐付ける
+   * UIボタン・スワイプ・リサイズ・キーボードイベントを紐付ける
    */
   function bindEvents() {
     dom.speechRateSelect.addEventListener('change', (e) => {
@@ -1180,25 +964,121 @@
       announce(`読み上げ速度を ${state.speechRate} 倍に変更しました`);
     });
 
-    dom.btnVoiceToggle.addEventListener('click', toggleVoiceRecognition);
     dom.btnBackSubjects.addEventListener('click', exitToSubjects);
+    dom.btnPrevPage.addEventListener('click', () => {
+      unlockSpeechAudio();
+      prevPage();
+    });
+    dom.btnNextPage.addEventListener('click', () => {
+      unlockSpeechAudio();
+      nextPage();
+    });
 
-    dom.btnModeQuestion.addEventListener('click', switchToQuestionModeAndSpeak);
-    dom.btnModeAnswer.addEventListener('click', switchToAnswerModeAndSpeak);
+    dom.btnPlay.addEventListener('click', () => {
+      unlockSpeechAudio();
+      playCurrentOrFirstZone();
+    });
+    dom.btnPauseResume.addEventListener('click', () => {
+      unlockSpeechAudio();
+      togglePauseResume();
+    });
+    dom.btnStop.addEventListener('click', () => {
+      stopSpeech();
+      announce('読み上げを停止しました。');
+    });
+    dom.btnPrevZone.addEventListener('click', () => {
+      unlockSpeechAudio();
+      prevZone();
+    });
+    dom.btnNextZone.addEventListener('click', () => {
+      unlockSpeechAudio();
+      nextZone();
+    });
 
-    dom.btnPlayQuestion.addEventListener('click', switchToQuestionModeAndSpeak);
-    dom.btnPlayAnswerAll.addEventListener('click', switchToAnswerModeAndSpeak);
-    dom.btnPlayAnswerGuide.addEventListener('click', playAnswerGuideOnly);
-    dom.btnPlayChoices.addEventListener('click', playChoicesOnly);
-    dom.btnRepeat.addEventListener('click', repeatLastSpeech);
-    dom.btnPauseResume.addEventListener('click', togglePauseResume);
-    dom.btnStopSpeech.addEventListener('click', stopSpeech);
+    // 下部1/4分割タップ領域
+    dom.btnBottomPrev.addEventListener('click', (e) => {
+      if (Date.now() < state.swipeSuppressUntil) {
+        e.preventDefault();
+        return;
+      }
+      unlockSpeechAudio();
+      triggerBottomNavFeedback(dom.btnBottomPrev, '◀ 前の問題');
+      prevZone();
+    });
 
-    dom.btnPrevQuestion.addEventListener('click', prevQuestion);
-    dom.btnNextQuestion.addEventListener('click', nextQuestion);
-    dom.btnPrevPage.addEventListener('click', prevPage);
-    dom.btnNextPage.addEventListener('click', nextPage);
+    dom.btnBottomNext.addEventListener('click', (e) => {
+      if (Date.now() < state.swipeSuppressUntil) {
+        e.preventDefault();
+        return;
+      }
+      unlockSpeechAudio();
+      triggerBottomNavFeedback(dom.btnBottomNext, '次の問題 ▶');
+      nextZone();
+    });
 
+    // タッチスワイプ検知（左右スワイプでページ移動）
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchTracking = false;
+
+    dom.examStageWrapper.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) {
+          touchTracking = false;
+          return;
+        }
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchTracking = true;
+      },
+      { passive: true }
+    );
+
+    dom.examStageWrapper.addEventListener(
+      'touchend',
+      (e) => {
+        if (!touchTracking || e.changedTouches.length !== 1) {
+          touchTracking = false;
+          return;
+        }
+        touchTracking = false;
+        const touch = e.changedTouches[0];
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
+
+        // 誤爆防止しきい値：横移動 50px 以上かつ縦移動の 1.5 倍超
+        if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          state.swipeSuppressUntil = Date.now() + 350;
+          if (dx < 0) {
+            nextPage();
+          } else {
+            prevPage();
+          }
+        }
+      },
+      { passive: true }
+    );
+
+    // ウィンドウリサイズ・画面回転時にステージサイズとRetina描画を更新
+    const handleViewportChange = () => {
+      if (!state.currentSubject) return;
+      if (state.resizeTimer) {
+        clearTimeout(state.resizeTimer);
+      }
+      state.resizeTimer = window.setTimeout(() => {
+        state.resizeTimer = null;
+        const page = getCurrentPage();
+        if (page) {
+          renderPdfPage(page.pageNumber, true);
+        } else {
+          resizePdfStage();
+        }
+      }, 120);
+    };
+
+    window.addEventListener('resize', handleViewportChange);
+    window.addEventListener('orientationchange', handleViewportChange);
     document.addEventListener('keydown', handleKeydown);
   }
 
@@ -1222,6 +1102,7 @@
         const index = Number(event.key) - 1;
         if (state.subjects[index]) {
           event.preventDefault();
+          unlockSpeechAudio();
           selectSubject(state.subjects[index]);
         }
       }
@@ -1231,41 +1112,45 @@
     // テスト演習画面のショートカット
     if (event.code === 'Space') {
       event.preventDefault();
+      unlockSpeechAudio();
       togglePauseResume();
       return;
     }
 
     switch (event.key) {
-      case 'f':
-      case 'F':
+      case 'ArrowLeft':
         event.preventDefault();
-        switchToQuestionModeAndSpeak();
-        break;
-      case 'g':
-      case 'G':
-        event.preventDefault();
-        switchToAnswerModeAndSpeak();
-        break;
-      case 'r':
-      case 'R':
-        event.preventDefault();
-        repeatLastSpeech();
+        unlockSpeechAudio();
+        prevPage();
         break;
       case 'ArrowRight':
         event.preventDefault();
-        nextQuestion();
-        break;
-      case 'ArrowLeft':
-        event.preventDefault();
-        prevQuestion();
-        break;
-      case 'ArrowDown':
-        event.preventDefault();
+        unlockSpeechAudio();
         nextPage();
         break;
       case 'ArrowUp':
         event.preventDefault();
-        prevPage();
+        unlockSpeechAudio();
+        prevZone();
+        break;
+      case 'ArrowDown':
+        event.preventDefault();
+        unlockSpeechAudio();
+        nextZone();
+        break;
+      case 'r':
+      case 'R':
+        event.preventDefault();
+        unlockSpeechAudio();
+        playCurrentOrFirstZone();
+        break;
+      case 'Enter':
+        // ボタンにフォーカスがある場合はネイティブのクリック動作に委ねる
+        if (tagName !== 'BUTTON') {
+          event.preventDefault();
+          unlockSpeechAudio();
+          playCurrentOrFirstZone();
+        }
         break;
       case 'Escape':
         event.preventDefault();

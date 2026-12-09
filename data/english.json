@@ -5,164 +5,145 @@
     {
       "pageNumber": 1,
       "pageLabel": "1/19",
-      "sectionNumber": 1,
-      "sectionInstruction": "1 下記の選択肢より、日本語に当てはまる英単語を記号で答えなさい。",
-      "sharedChoicesBox": { "x": 6.5, "y": 36.0, "w": 86.0, "h": 17.8 },
-      "sharedChoices": [
-        { "symbol": "ア", "text": "equally" },
-        { "symbol": "イ", "text": "moment" },
-        { "symbol": "ウ", "text": "promise" },
-        { "symbol": "エ", "text": "nervous" },
-        { "symbol": "オ", "text": "consumer" },
-        { "symbol": "カ", "text": "refuse" },
-        { "symbol": "キ", "text": "combine" },
-        { "symbol": "ク", "text": "lonely" },
-        { "symbol": "ケ", "text": "response" },
-        { "symbol": "コ", "text": "finally" }
-      ],
-      "questions": [
+      "zones": [
         {
-          "id": "1-1",
-          "number": "(1)",
-          "questionText": "組み合わせる",
-          "speechText": "だいもんだい1、かっこ1。日本語は、組み合わせる。当てはまる英単語を記号で答えなさい。",
-          "answerAreaText": "だいもんだい1、かっこ1の解答欄です。選択肢アからコの中から記号を1つ選びます。",
-          "questionBox": { "x": 6.5, "y": 56.5, "w": 28.5, "h": 3.3 },
-          "answerBox": { "x": 6.5, "y": 59.8, "w": 28.5, "h": 5.2 }
+          "id": "p1-instruction",
+          "type": "instruction",
+          "label": "大問1 指示文",
+          "box": { "x": 6.5, "y": 27.0, "w": 86.0, "h": 7.5 },
+          "speechText": "だいもんだい1。下記の選択肢より、日本語に当てはまる英単語を記号で答えなさい。"
         },
         {
-          "id": "1-2",
-          "number": "(2)",
-          "questionText": "消費者",
-          "speechText": "だいもんだい1、かっこ2。日本語は、消費者。",
-          "answerAreaText": "だいもんだい1、かっこ2の解答欄です。選択肢アからコの中から記号を1つ選びます。",
-          "questionBox": { "x": 35.0, "y": 56.5, "w": 28.2, "h": 3.3 },
-          "answerBox": { "x": 35.0, "y": 59.8, "w": 28.2, "h": 5.2 }
+          "id": "p1-choices",
+          "type": "choices",
+          "label": "大問1 共通選択肢 ア〜コ",
+          "box": { "x": 6.5, "y": 36.0, "w": 86.0, "h": 17.8 },
+          "speechText": "選択肢を読み上げます。ア、equally。イ、moment。ウ、promise。エ、nervous。オ、consumer。カ、refuse。キ、combine。ク、lonely。ケ、response。コ、finally。"
         },
         {
-          "id": "1-3",
-          "number": "(3)",
-          "questionText": "断る",
-          "speechText": "だいもんだい1、かっこ3。日本語は、断る。",
-          "answerAreaText": "だいもんだい1、かっこ3の解答欄です。選択肢アからコの中から記号を1つ選びます。",
-          "questionBox": { "x": 63.2, "y": 56.5, "w": 28.5, "h": 3.3 },
-          "answerBox": { "x": 63.2, "y": 59.8, "w": 28.5, "h": 5.2 }
+          "id": "p1-q1",
+          "type": "question",
+          "label": "大問1 (1) 組み合わせる",
+          "box": { "x": 6.5, "y": 56.5, "w": 28.5, "h": 8.5 },
+          "speechText": "だいもんだい1、かっこ1。日本語は、組み合わせる。当てはまる英単語を記号で答えなさい。"
         },
         {
-          "id": "1-4",
-          "number": "(4)",
-          "questionText": "寂しい",
-          "speechText": "だいもんだい1、かっこ4。日本語は、寂しい。",
-          "answerAreaText": "だいもんだい1、かっこ4の解答欄です。選択肢アからコの中から記号を1つ選びます。",
-          "questionBox": { "x": 6.5, "y": 66.5, "w": 28.5, "h": 3.3 },
-          "answerBox": { "x": 6.5, "y": 69.8, "w": 28.5, "h": 5.2 }
+          "id": "p1-q2",
+          "type": "question",
+          "label": "大問1 (2) 消費者",
+          "box": { "x": 35.0, "y": 56.5, "w": 28.2, "h": 8.5 },
+          "speechText": "だいもんだい1、かっこ2。日本語は、消費者。"
         },
         {
-          "id": "1-5",
-          "number": "(5)",
-          "questionText": "反応",
-          "speechText": "だいもんだい1、かっこ5。日本語は、反応。",
-          "answerAreaText": "だいもんだい1、かっこ5の解答欄です。選択肢アからコの中から記号を1つ選びます。",
-          "questionBox": { "x": 35.0, "y": 66.5, "w": 28.2, "h": 3.3 },
-          "answerBox": { "x": 35.0, "y": 69.8, "w": 28.2, "h": 5.2 }
+          "id": "p1-q3",
+          "type": "question",
+          "label": "大問1 (3) 断る",
+          "box": { "x": 63.2, "y": 56.5, "w": 28.5, "h": 8.5 },
+          "speechText": "だいもんだい1、かっこ3。日本語は、断る。"
         },
         {
-          "id": "1-6",
-          "number": "(6)",
-          "questionText": "瞬間",
-          "speechText": "だいもんだい1、かっこ6。日本語は、瞬間。",
-          "answerAreaText": "だいもんだい1、かっこ6の解答欄です。選択肢アからコの中から記号を1つ選びます。",
-          "questionBox": { "x": 63.2, "y": 66.5, "w": 28.5, "h": 3.3 },
-          "answerBox": { "x": 63.2, "y": 69.8, "w": 28.5, "h": 5.2 }
+          "id": "p1-q4",
+          "type": "question",
+          "label": "大問1 (4) 寂しい",
+          "box": { "x": 6.5, "y": 66.5, "w": 28.5, "h": 8.5 },
+          "speechText": "だいもんだい1、かっこ4。日本語は、寂しい。"
         },
         {
-          "id": "1-7",
-          "number": "(7)",
-          "questionText": "平等に",
-          "speechText": "だいもんだい1、かっこ7。日本語は、平等に。",
-          "answerAreaText": "だいもんだい1、かっこ7の解答欄です。選択肢アからコの中から記号を1つ選びます。",
-          "questionBox": { "x": 6.5, "y": 76.5, "w": 28.5, "h": 3.3 },
-          "answerBox": { "x": 6.5, "y": 79.8, "w": 28.5, "h": 5.2 }
+          "id": "p1-q5",
+          "type": "question",
+          "label": "大問1 (5) 反応",
+          "box": { "x": 35.0, "y": 66.5, "w": 28.2, "h": 8.5 },
+          "speechText": "だいもんだい1、かっこ5。日本語は、反応。"
         },
         {
-          "id": "1-8",
-          "number": "(8)",
-          "questionText": "不安な",
-          "speechText": "だいもんだい1、かっこ8。日本語は、不安な。",
-          "answerAreaText": "だいもんだい1、かっこ8の解答欄です。選択肢アからコの中から記号を1つ選びます。",
-          "questionBox": { "x": 35.0, "y": 76.5, "w": 28.2, "h": 3.3 },
-          "answerBox": { "x": 35.0, "y": 79.8, "w": 28.2, "h": 5.2 }
+          "id": "p1-q6",
+          "type": "question",
+          "label": "大問1 (6) 瞬間",
+          "box": { "x": 63.2, "y": 66.5, "w": 28.5, "h": 8.5 },
+          "speechText": "だいもんだい1、かっこ6。日本語は、瞬間。"
         },
         {
-          "id": "1-9",
-          "number": "(9)",
-          "questionText": "ついに",
-          "speechText": "だいもんだい1、かっこ9。日本語は、ついに。",
-          "answerAreaText": "だいもんだい1、かっこ9の解答欄です。選択肢アからコの中から記号を1つ選びます。",
-          "questionBox": { "x": 63.2, "y": 76.5, "w": 28.5, "h": 3.3 },
-          "answerBox": { "x": 63.2, "y": 79.8, "w": 28.5, "h": 5.2 }
+          "id": "p1-q7",
+          "type": "question",
+          "label": "大問1 (7) 平等に",
+          "box": { "x": 6.5, "y": 76.5, "w": 28.5, "h": 8.5 },
+          "speechText": "だいもんだい1、かっこ7。日本語は、平等に。"
         },
         {
-          "id": "1-10",
-          "number": "(10)",
-          "questionText": "約束する",
-          "speechText": "だいもんだい1、かっこ10。日本語は、約束する。",
-          "answerAreaText": "だいもんだい1、かっこ10の解答欄です。選択肢アからコの中から記号を1つ選びます。",
-          "questionBox": { "x": 6.5, "y": 86.2, "w": 28.5, "h": 3.3 },
-          "answerBox": { "x": 6.5, "y": 89.5, "w": 28.5, "h": 5.2 }
+          "id": "p1-q8",
+          "type": "question",
+          "label": "大問1 (8) 不安な",
+          "box": { "x": 35.0, "y": 76.5, "w": 28.2, "h": 8.5 },
+          "speechText": "だいもんだい1、かっこ8。日本語は、不安な。"
+        },
+        {
+          "id": "p1-q9",
+          "type": "question",
+          "label": "大問1 (9) ついに",
+          "box": { "x": 63.2, "y": 76.5, "w": 28.5, "h": 8.5 },
+          "speechText": "だいもんだい1、かっこ9。日本語は、ついに。"
+        },
+        {
+          "id": "p1-q10",
+          "type": "question",
+          "label": "大問1 (10) 約束する",
+          "box": { "x": 6.5, "y": 86.2, "w": 28.5, "h": 8.5 },
+          "speechText": "だいもんだい1、かっこ10。日本語は、約束する。"
         }
       ]
     },
     {
       "pageNumber": 2,
       "pageLabel": "2/19",
-      "sectionNumber": 2,
-      "sectionInstruction": "2 ( )内に入る最も適切な語句を選び、記号を丸で囲みなさい。",
-      "questions": [
+      "zones": [
         {
-          "id": "2-1",
-          "number": "(1)",
-          "questionText": "Although she is very good at playing the guitar, she doesn't like to play in front of other ( ).",
-          "speechText": "だいもんだい2、かっこ1。Although she is very good at playing the guitar, she doesn't like to play in front of other, かっこ。",
-          "choices": [
-            { "symbol": "ア", "text": "people" },
-            { "symbol": "イ", "text": "animals" },
-            { "symbol": "ウ", "text": "books" },
-            { "symbol": "エ", "text": "tables" }
-          ],
-          "answerAreaText": "だいもんだい2、かっこ1の解答欄です。選択肢を読み上げます。ア、people。イ、animals。ウ、books。エ、tables。記号を丸で囲む形式です。",
-          "questionBox": { "x": 9.5, "y": 25.0, "w": 82.0, "h": 12.0 },
-          "answerBox": { "x": 16.5, "y": 37.5, "w": 55.0, "h": 7.5 }
+          "id": "p2-instruction",
+          "type": "instruction",
+          "label": "大問2 指示文",
+          "box": { "x": 9.5, "y": 11.5, "w": 83.0, "h": 9.5 },
+          "speechText": "だいもんだい2。かっこ内に入る最も適切な語句を選び、記号を丸で囲みなさい。"
         },
         {
-          "id": "2-2",
-          "number": "(2)",
-          "questionText": "We ( ) to Hokkaido every summer when I was a child.",
-          "speechText": "だいもんだい2、かっこ2。We, かっこ, to Hokkaido every summer when I was a child.",
-          "choices": [
-            { "symbol": "ア", "text": "go" },
-            { "symbol": "イ", "text": "went" },
-            { "symbol": "ウ", "text": "gone" },
-            { "symbol": "エ", "text": "going" }
-          ],
-          "answerAreaText": "だいもんだい2、かっこ2の解答欄です。選択肢を読み上げます。ア、go。イ、went。ウ、gone。エ、going。記号を丸で囲む形式です。",
-          "questionBox": { "x": 9.5, "y": 48.0, "w": 83.0, "h": 8.0 },
-          "answerBox": { "x": 16.5, "y": 56.8, "w": 52.0, "h": 7.5 }
+          "id": "p2-q1-text",
+          "type": "question",
+          "label": "大問2 (1) 英文",
+          "box": { "x": 9.5, "y": 25.0, "w": 82.0, "h": 12.0 },
+          "speechText": "だいもんだい2、かっこ1。Although she is very good at playing the guitar, she doesn't like to play in front of other, かっこ。"
         },
         {
-          "id": "2-3",
-          "number": "(3)",
-          "questionText": "Sam is the boy ( ) won the speech contest last year.",
-          "speechText": "だいもんだい2、かっこ3。Sam is the boy, かっこ, won the speech contest last year.",
-          "choices": [
-            { "symbol": "ア", "text": "who" },
-            { "symbol": "イ", "text": "what" },
-            { "symbol": "ウ", "text": "which" },
-            { "symbol": "エ", "text": "where" }
-          ],
-          "answerAreaText": "だいもんだい2、かっこ3の解答欄です。選択肢を読み上げます。ア、who。イ、what。ウ、which。エ、where。記号を丸で囲む形式です。",
-          "questionBox": { "x": 9.5, "y": 67.8, "w": 84.0, "h": 8.0 },
-          "answerBox": { "x": 16.5, "y": 76.5, "w": 52.0, "h": 7.5 }
+          "id": "p2-q1-choices",
+          "type": "choices",
+          "label": "大問2 (1) 選択肢",
+          "box": { "x": 16.5, "y": 37.5, "w": 55.0, "h": 7.5 },
+          "speechText": "選択肢を読み上げます。ア、people。イ、animals。ウ、books。エ、tables。"
+        },
+        {
+          "id": "p2-q2-text",
+          "type": "question",
+          "label": "大問2 (2) 英文",
+          "box": { "x": 9.5, "y": 48.0, "w": 83.0, "h": 8.0 },
+          "speechText": "だいもんだい2、かっこ2。We, かっこ, to Hokkaido every summer when I was a child."
+        },
+        {
+          "id": "p2-q2-choices",
+          "type": "choices",
+          "label": "大問2 (2) 選択肢",
+          "box": { "x": 16.5, "y": 56.8, "w": 52.0, "h": 7.5 },
+          "speechText": "選択肢を読み上げます。ア、go。イ、went。ウ、gone。エ、going。"
+        },
+        {
+          "id": "p2-q3-text",
+          "type": "question",
+          "label": "大問2 (3) 英文",
+          "box": { "x": 9.5, "y": 67.8, "w": 84.0, "h": 8.0 },
+          "speechText": "だいもんだい2、かっこ3。Sam is the boy, かっこ, won the speech contest last year."
+        },
+        {
+          "id": "p2-q3-choices",
+          "type": "choices",
+          "label": "大問2 (3) 選択肢",
+          "box": { "x": 16.5, "y": 76.5, "w": 52.0, "h": 7.5 },
+          "speechText": "選択肢を読み上げます。ア、who。イ、what。ウ、which。エ、where。"
         }
       ]
     }

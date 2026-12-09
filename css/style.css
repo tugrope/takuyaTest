@@ -7,85 +7,111 @@ a:focus-visible,
   outline-offset: 2px;
 }
 
-/* 操作ガイド用キーキャップバッジ */
-.kbd-badge {
-  display: inline-block;
-  min-width: 1.6rem;
-  padding: 0.1rem 0.45rem;
-  margin-right: 0.25rem;
-  border-radius: 0.375rem;
-  border: 1px solid #64748b;
-  background-color: #1e293b;
-  color: #fde68a;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-align: center;
-  box-shadow: 0 2px 0 #0f172a;
+/* テスト演習ビュー表示時の1面固定・スクロール・バウンス抑制 */
+body.exam-active {
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
-/* PDFハイライトオーバーレイ共通スタイル */
-.pdf-highlight-box {
+.exam-shell {
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#exam-stage-wrapper {
+  touch-action: manipulation;
+}
+
+/* 紙面上のタップ領域（通常時は完全透明・無枠） */
+.pdf-zone-btn {
   position: absolute;
-  border-radius: 6px;
-  transition: top 0.2s ease, left 0.2s ease, width 0.2s ease, height 0.2s ease;
+  z-index: 20;
   box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
-/* 問題モード用ハイライト枠 */
-.pdf-highlight-question {
+/* 選択中・再生中のハイライト枠（通常設問・指示文） */
+.pdf-zone-btn.is-active {
   border: 4px solid #0284c7;
   background-color: rgba(14, 165, 233, 0.22);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 14px rgba(2, 132, 199, 0.55);
   animation: highlightPulseBlue 2.2s ease-in-out infinite;
 }
 
-/* 解答欄モード用ハイライト枠 */
-.pdf-highlight-answer {
-  border: 4px solid #059669;
-  background-color: rgba(16, 185, 129, 0.24);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 14px rgba(5, 150, 105, 0.55);
-  animation: highlightPulseGreen 2.2s ease-in-out infinite;
-}
-
-/* 共通選択肢ボックス用ハイライト枠（P1の選択肢ア〜コ） */
-.pdf-highlight-choices {
+/* 選択中・再生中のハイライト枠（選択肢ゾーンはオレンジ破線で視覚区別） */
+.pdf-zone-btn[data-zone-type="choices"].is-active {
   border: 3px dashed #d97706;
-  background-color: rgba(245, 158, 11, 0.14);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+  background-color: rgba(245, 158, 11, 0.16);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 12px rgba(217, 119, 6, 0.5);
+  animation: highlightPulseAmber 2.2s ease-in-out infinite;
 }
 
-/* ハイライト枠上のラベルタグ */
-.pdf-highlight-tag {
+/* 下部1/4分割 問題移動タップ領域（設問ゾーンより背面に配置） */
+.bottom-nav-zone {
   position: absolute;
-  top: -1.35rem;
-  left: -2px;
-  padding: 0.1rem 0.45rem;
-  border-radius: 4px;
-  font-size: 0.72rem;
+  bottom: 0;
+  z-index: 10;
+  width: 25%;
+  height: clamp(56px, 12%, 110px);
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease;
+}
+
+.bottom-nav-left {
+  left: 0;
+  border-top-right-radius: 12px;
+}
+
+.bottom-nav-right {
+  right: 0;
+  border-top-left-radius: 12px;
+}
+
+.bottom-nav-zone.is-pressed {
+  background-color: rgba(56, 189, 248, 0.24);
+  box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.65);
+}
+
+/* 下部ナビタップ時のミニトースト */
+.nav-toast {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  z-index: 30;
+  pointer-events: none;
+  padding: 0.45rem 0.95rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background-color: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  font-size: 0.875rem;
   font-weight: 700;
-  line-height: 1.2;
-  color: #ffffff;
   white-space: nowrap;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
-.pdf-highlight-question .pdf-highlight-tag {
-  background-color: #0369a1;
-}
-
-.pdf-highlight-answer .pdf-highlight-tag {
-  background-color: #047857;
-}
-
-.pdf-highlight-choices .pdf-highlight-tag {
-  background-color: #b45309;
-}
-
-/* 音声認識ON時の強調表示 */
-.voice-listening {
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45);
-  animation: voicePulse 1.6s ease-in-out infinite;
+.nav-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 @keyframes highlightPulseBlue {
@@ -97,30 +123,21 @@ a:focus-visible,
   }
 }
 
-@keyframes highlightPulseGreen {
+@keyframes highlightPulseAmber {
   0%, 100% {
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 10px rgba(5, 150, 105, 0.45);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 10px rgba(217, 119, 6, 0.4);
   }
   50% {
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 0 20px rgba(5, 150, 105, 0.75);
-  }
-}
-
-@keyframes voicePulse {
-  0%, 100% {
-    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.4);
-  }
-  50% {
-    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.2);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 0 18px rgba(217, 119, 6, 0.7);
   }
 }
 
 /* モーション軽減設定への配慮 */
 @media (prefers-reduced-motion: reduce) {
-  .pdf-highlight-box,
-  .pdf-highlight-question,
-  .pdf-highlight-answer,
-  .voice-listening {
+  .pdf-zone-btn.is-active,
+  .pdf-zone-btn[data-zone-type="choices"].is-active,
+  .bottom-nav-zone,
+  .nav-toast {
     transition: none;
     animation: none;
   }

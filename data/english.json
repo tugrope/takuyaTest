@@ -10,84 +10,144 @@
           "id": "p1-instruction",
           "type": "instruction",
           "label": "大問1 指示文",
-          "box": { "x": 6.5, "y": 27.0, "w": 86.0, "h": 7.5 },
+          "box": {
+            "x": 6.5,
+            "y": 27.0,
+            "w": 86.0,
+            "h": 7.5
+          },
           "speechText": "だいもんだい1。下記の選択肢より、日本語に当てはまる英単語を記号で答えなさい。"
         },
         {
           "id": "p1-choices",
           "type": "choices",
           "label": "大問1 共通選択肢 ア〜コ",
-          "box": { "x": 6.5, "y": 36.0, "w": 86.0, "h": 17.8 },
+          "box": {
+            "x": 6.5,
+            "y": 36.0,
+            "w": 86.0,
+            "h": 17.8
+          },
           "speechText": "選択肢を読み上げます。ア、equally。イ、moment。ウ、promise。エ、nervous。オ、consumer。カ、refuse。キ、combine。ク、lonely。ケ、response。コ、finally。"
         },
         {
           "id": "p1-q1",
           "type": "question",
           "label": "大問1 (1) 組み合わせる",
-          "box": { "x": 6.5, "y": 56.5, "w": 28.5, "h": 8.5 },
+          "box": {
+            "x": 6.5,
+            "y": 56.5,
+            "w": 28.5,
+            "h": 8.5
+          },
           "speechText": "だいもんだい1、かっこ1。日本語は、組み合わせる。当てはまる英単語を記号で答えなさい。"
         },
         {
           "id": "p1-q2",
           "type": "question",
           "label": "大問1 (2) 消費者",
-          "box": { "x": 35.0, "y": 56.5, "w": 28.2, "h": 8.5 },
+          "box": {
+            "x": 35.0,
+            "y": 56.5,
+            "w": 28.2,
+            "h": 8.5
+          },
           "speechText": "だいもんだい1、かっこ2。日本語は、消費者。"
         },
         {
           "id": "p1-q3",
           "type": "question",
           "label": "大問1 (3) 断る",
-          "box": { "x": 63.2, "y": 56.5, "w": 28.5, "h": 8.5 },
+          "box": {
+            "x": 63.2,
+            "y": 56.5,
+            "w": 28.5,
+            "h": 8.5
+          },
           "speechText": "だいもんだい1、かっこ3。日本語は、断る。"
         },
         {
           "id": "p1-q4",
           "type": "question",
           "label": "大問1 (4) 寂しい",
-          "box": { "x": 6.5, "y": 66.5, "w": 28.5, "h": 8.5 },
+          "box": {
+            "x": 6.5,
+            "y": 66.5,
+            "w": 28.5,
+            "h": 8.5
+          },
           "speechText": "だいもんだい1、かっこ4。日本語は、寂しい。"
         },
         {
           "id": "p1-q5",
           "type": "question",
           "label": "大問1 (5) 反応",
-          "box": { "x": 35.0, "y": 66.5, "w": 28.2, "h": 8.5 },
+          "box": {
+            "x": 35.0,
+            "y": 66.5,
+            "w": 28.2,
+            "h": 8.5
+          },
           "speechText": "だいもんだい1、かっこ5。日本語は、反応。"
         },
         {
           "id": "p1-q6",
           "type": "question",
           "label": "大問1 (6) 瞬間",
-          "box": { "x": 63.2, "y": 66.5, "w": 28.5, "h": 8.5 },
+          "box": {
+            "x": 63.2,
+            "y": 66.5,
+            "w": 28.5,
+            "h": 8.5
+          },
           "speechText": "だいもんだい1、かっこ6。日本語は、瞬間。"
         },
         {
           "id": "p1-q7",
           "type": "question",
           "label": "大問1 (7) 平等に",
-          "box": { "x": 6.5, "y": 76.5, "w": 28.5, "h": 8.5 },
+          "box": {
+            "x": 6.5,
+            "y": 76.5,
+            "w": 28.5,
+            "h": 8.5
+          },
           "speechText": "だいもんだい1、かっこ7。日本語は、平等に。"
         },
         {
           "id": "p1-q8",
           "type": "question",
           "label": "大問1 (8) 不安な",
-          "box": { "x": 35.0, "y": 76.5, "w": 28.2, "h": 8.5 },
+          "box": {
+            "x": 35.0,
+            "y": 76.5,
+            "w": 28.2,
+            "h": 8.5
+          },
           "speechText": "だいもんだい1、かっこ8。日本語は、不安な。"
         },
         {
           "id": "p1-q9",
           "type": "question",
           "label": "大問1 (9) ついに",
-          "box": { "x": 63.2, "y": 76.5, "w": 28.5, "h": 8.5 },
+          "box": {
+            "x": 63.2,
+            "y": 76.5,
+            "w": 28.5,
+            "h": 8.5
+          },
           "speechText": "だいもんだい1、かっこ9。日本語は、ついに。"
         },
         {
           "id": "p1-q10",
           "type": "question",
           "label": "大問1 (10) 約束する",
-          "box": { "x": 6.5, "y": 86.2, "w": 28.5, "h": 8.5 },
+          "box": {
+            "x": 6.5,
+            "y": 86.2,
+            "w": 28.5,
+            "h": 8.5
+          },
           "speechText": "だいもんだい1、かっこ10。日本語は、約束する。"
         }
       ]
@@ -100,50 +160,1195 @@
           "id": "p2-instruction",
           "type": "instruction",
           "label": "大問2 指示文",
-          "box": { "x": 9.5, "y": 11.5, "w": 83.0, "h": 9.5 },
+          "box": {
+            "x": 9.5,
+            "y": 11.5,
+            "w": 83.0,
+            "h": 9.5
+          },
           "speechText": "だいもんだい2。かっこ内に入る最も適切な語句を選び、記号を丸で囲みなさい。"
         },
         {
           "id": "p2-q1-text",
           "type": "question",
           "label": "大問2 (1) 英文",
-          "box": { "x": 9.5, "y": 25.0, "w": 82.0, "h": 12.0 },
+          "box": {
+            "x": 9.5,
+            "y": 25.0,
+            "w": 82.0,
+            "h": 12.0
+          },
           "speechText": "だいもんだい2、かっこ1。Although she is very good at playing the guitar, she doesn't like to play in front of other, かっこ。"
         },
         {
           "id": "p2-q1-choices",
           "type": "choices",
           "label": "大問2 (1) 選択肢",
-          "box": { "x": 16.5, "y": 37.5, "w": 55.0, "h": 7.5 },
+          "box": {
+            "x": 16.5,
+            "y": 37.5,
+            "w": 55.0,
+            "h": 7.5
+          },
           "speechText": "選択肢を読み上げます。ア、people。イ、animals。ウ、books。エ、tables。"
         },
         {
           "id": "p2-q2-text",
           "type": "question",
           "label": "大問2 (2) 英文",
-          "box": { "x": 9.5, "y": 48.0, "w": 83.0, "h": 8.0 },
+          "box": {
+            "x": 9.5,
+            "y": 48.0,
+            "w": 83.0,
+            "h": 8.0
+          },
           "speechText": "だいもんだい2、かっこ2。We, かっこ, to Hokkaido every summer when I was a child."
         },
         {
           "id": "p2-q2-choices",
           "type": "choices",
           "label": "大問2 (2) 選択肢",
-          "box": { "x": 16.5, "y": 56.8, "w": 52.0, "h": 7.5 },
+          "box": {
+            "x": 16.5,
+            "y": 56.8,
+            "w": 52.0,
+            "h": 7.5
+          },
           "speechText": "選択肢を読み上げます。ア、go。イ、went。ウ、gone。エ、going。"
         },
         {
           "id": "p2-q3-text",
           "type": "question",
           "label": "大問2 (3) 英文",
-          "box": { "x": 9.5, "y": 67.8, "w": 84.0, "h": 8.0 },
+          "box": {
+            "x": 9.5,
+            "y": 67.8,
+            "w": 84.0,
+            "h": 8.0
+          },
           "speechText": "だいもんだい2、かっこ3。Sam is the boy, かっこ, won the speech contest last year."
         },
         {
           "id": "p2-q3-choices",
           "type": "choices",
           "label": "大問2 (3) 選択肢",
-          "box": { "x": 16.5, "y": 76.5, "w": 52.0, "h": 7.5 },
+          "box": {
+            "x": 16.5,
+            "y": 76.5,
+            "w": 52.0,
+            "h": 7.5
+          },
           "speechText": "選択肢を読み上げます。ア、who。イ、what。ウ、which。エ、where。"
+        }
+      ]
+    },
+    {
+      "pageNumber": 3,
+      "pageLabel": "3/19",
+      "zones": [
+        {
+          "id": "p3-q4-text",
+          "type": "question",
+          "label": "大問2 (4) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 16.6,
+            "w": 71.5,
+            "h": 8.4
+          },
+          "speechText": "だいもんだい2、かっこ4。Could you tell me how to get to the, かっこ, convenience store?"
+        },
+        {
+          "id": "p3-q4-choices",
+          "type": "choices",
+          "label": "大問2 (4) 選択肢",
+          "box": {
+            "x": 16.5,
+            "y": 25.4,
+            "w": 54.0,
+            "h": 8.3
+          },
+          "speechText": "選択肢を読み上げます。ア、coldest。イ、happiest。ウ、nearest。エ、highest。"
+        },
+        {
+          "id": "p3-q5-text",
+          "type": "question",
+          "label": "大問2 (5) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 36.5,
+            "w": 80.0,
+            "h": 8.0
+          },
+          "speechText": "だいもんだい2、かっこ5。My mother asked me to, かっこ, the dishes after lunch."
+        },
+        {
+          "id": "p3-q5-choices",
+          "type": "choices",
+          "label": "大問2 (5) 選択肢",
+          "box": {
+            "x": 16.5,
+            "y": 45.2,
+            "w": 48.5,
+            "h": 8.0
+          },
+          "speechText": "選択肢を読み上げます。ア、swim。イ、run。ウ、jump。エ、wash。"
+        },
+        {
+          "id": "p3-q6-text",
+          "type": "question",
+          "label": "大問2 (6) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 56.4,
+            "w": 83.0,
+            "h": 7.8
+          },
+          "speechText": "だいもんだい2、かっこ6。They were surprised, かっこ, hear the news."
+        },
+        {
+          "id": "p3-q6-choices",
+          "type": "choices",
+          "label": "大問2 (6) 選択肢",
+          "box": {
+            "x": 16.5,
+            "y": 64.9,
+            "w": 45.0,
+            "h": 8.0
+          },
+          "speechText": "選択肢を読み上げます。ア、in。イ、for。ウ、at。エ、to。"
+        },
+        {
+          "id": "p3-q7-text",
+          "type": "question",
+          "label": "大問2 (7) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 76.5,
+            "w": 73.5,
+            "h": 8.5
+          },
+          "speechText": "だいもんだい2、かっこ7。This bag is too heavy for children to, かっこ。"
+        },
+        {
+          "id": "p3-q7-choices",
+          "type": "choices",
+          "label": "大問2 (7) 選択肢",
+          "box": {
+            "x": 16.5,
+            "y": 85.4,
+            "w": 48.5,
+            "h": 7.8
+          },
+          "speechText": "選択肢を読み上げます。ア、watch。イ、carry。ウ、wear。エ、rent。"
+        }
+      ]
+    },
+    {
+      "pageNumber": 4,
+      "pageLabel": "4/19",
+      "zones": [
+        {
+          "id": "p4-q8-text",
+          "type": "question",
+          "label": "大問2 (8) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 16.7,
+            "w": 78.0,
+            "h": 4.2
+          },
+          "speechText": "だいもんだい2、かっこ8。He, かっこ, Ron by his classmates."
+        },
+        {
+          "id": "p4-q8-choices",
+          "type": "choices",
+          "label": "大問2 (8) 選択肢",
+          "box": {
+            "x": 16.5,
+            "y": 21.3,
+            "w": 53.5,
+            "h": 7.8
+          },
+          "speechText": "選択肢を読み上げます。ア、calling。イ、called。ウ、is calling。エ、is called。"
+        },
+        {
+          "id": "p4-q9-text",
+          "type": "question",
+          "label": "大問2 (9) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 32.1,
+            "w": 86.5,
+            "h": 8.1
+          },
+          "speechText": "だいもんだい2、かっこ9。My sister, かっこ, to a foreign country, so she wants to go someday."
+        },
+        {
+          "id": "p4-q9-choices",
+          "type": "choices",
+          "label": "大問2 (9) 選択肢",
+          "box": {
+            "x": 16.5,
+            "y": 40.6,
+            "w": 38.0,
+            "h": 15.8
+          },
+          "speechText": "選択肢を読み上げます。ア、have been。イ、has been。ウ、has never been。エ、had never been。"
+        },
+        {
+          "id": "p4-q10-text",
+          "type": "question",
+          "label": "大問2 (10) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 59.7,
+            "w": 84.0,
+            "h": 4.1
+          },
+          "speechText": "だいもんだい2、かっこ10。She, かっこ, dinner when I visited her."
+        },
+        {
+          "id": "p4-q10-choices",
+          "type": "choices",
+          "label": "大問2 (10) 選択肢",
+          "box": {
+            "x": 17.5,
+            "y": 64.1,
+            "w": 54.0,
+            "h": 7.6
+          },
+          "speechText": "選択肢を読み上げます。ア、was having。イ、is having。ウ、have。エ、has。"
+        },
+        {
+          "id": "p4-q11-text",
+          "type": "question",
+          "label": "大問2 (11) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 74.9,
+            "w": 85.5,
+            "h": 8.1
+          },
+          "speechText": "だいもんだい2、かっこ11。The movie was so, かっこ, that I saw it many times."
+        },
+        {
+          "id": "p4-q11-choices",
+          "type": "choices",
+          "label": "大問2 (11) 選択肢",
+          "box": {
+            "x": 17.5,
+            "y": 83.4,
+            "w": 55.5,
+            "h": 7.7
+          },
+          "speechText": "選択肢を読み上げます。ア、interesting。イ、interest。ウ、interests。エ、interested。"
+        }
+      ]
+    },
+    {
+      "pageNumber": 5,
+      "pageLabel": "5/19",
+      "zones": [
+        {
+          "id": "p5-q12-text",
+          "type": "question",
+          "label": "大問2 (12) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 17.2,
+            "w": 77.5,
+            "h": 8.1
+          },
+          "speechText": "だいもんだい2、かっこ12。By the time we arrived, the movie had, かっこ, started."
+        },
+        {
+          "id": "p5-q12-choices",
+          "type": "choices",
+          "label": "大問2 (12) 選択肢",
+          "box": {
+            "x": 17.5,
+            "y": 25.8,
+            "w": 51.5,
+            "h": 8.2
+          },
+          "speechText": "選択肢を読み上げます。ア、early。イ、ready。ウ、before。エ、already。"
+        },
+        {
+          "id": "p5-q13-text",
+          "type": "question",
+          "label": "大問2 (13) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 36.6,
+            "w": 78.0,
+            "h": 12.4
+          },
+          "speechText": "だいもんだい2、かっこ13。Billy often listened to the radio music channel because he wants to hear the, かっこ, song."
+        },
+        {
+          "id": "p5-q13-choices",
+          "type": "choices",
+          "label": "大問2 (13) 選択肢",
+          "box": {
+            "x": 17.5,
+            "y": 49.4,
+            "w": 50.0,
+            "h": 8.0
+          },
+          "speechText": "選択肢を読み上げます。ア、latest。イ、later。ウ、highest。エ、higher。"
+        },
+        {
+          "id": "p5-q14-text",
+          "type": "question",
+          "label": "大問2 (14) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 60.1,
+            "w": 81.0,
+            "h": 11.7
+          },
+          "speechText": "だいもんだい2、かっこ14。Danniel's feet have grown so much this year that none of his shoes, かっこ, him."
+        },
+        {
+          "id": "p5-q14-choices",
+          "type": "choices",
+          "label": "大問2 (14) 選択肢",
+          "box": {
+            "x": 17.5,
+            "y": 72.7,
+            "w": 45.0,
+            "h": 7.8
+          },
+          "speechText": "選択肢を読み上げます。ア、see。イ、fit。ウ、have。エ、run。"
+        }
+      ]
+    },
+    {
+      "pageNumber": 6,
+      "pageLabel": "6/19",
+      "zones": [
+        {
+          "id": "p6-q15-text",
+          "type": "question",
+          "label": "大問2 (15) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 16.8,
+            "w": 76.5,
+            "h": 8.1
+          },
+          "speechText": "だいもんだい2、かっこ15。She was very tired, so she decided to, かっこ, a nap."
+        },
+        {
+          "id": "p6-q15-choices",
+          "type": "choices",
+          "label": "大問2 (15) 選択肢",
+          "box": {
+            "x": 17.5,
+            "y": 25.3,
+            "w": 47.5,
+            "h": 8.1
+          },
+          "speechText": "選択肢を読み上げます。ア、take。イ、make。ウ、do。エ、bring。"
+        },
+        {
+          "id": "p6-q16-text",
+          "type": "question",
+          "label": "大問2 (16) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 36.3,
+            "w": 82.5,
+            "h": 7.7
+          },
+          "speechText": "だいもんだい2、かっこ16。I have to, かっこ, my room before my uncle visits us."
+        },
+        {
+          "id": "p6-q16-choices",
+          "type": "choices",
+          "label": "大問2 (16) 選択肢",
+          "box": {
+            "x": 17.5,
+            "y": 44.6,
+            "w": 45.5,
+            "h": 7.7
+          },
+          "speechText": "選択肢を読み上げます。ア、clean。イ、get。ウ、have。エ、take。"
+        },
+        {
+          "id": "p6-q17-text",
+          "type": "question",
+          "label": "大問2 (17) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 55.6,
+            "w": 69.5,
+            "h": 8.1
+          },
+          "speechText": "だいもんだい2、かっこ17。Tom hurried to the meeting to get, かっこ, time."
+        },
+        {
+          "id": "p6-q17-choices",
+          "type": "choices",
+          "label": "大問2 (17) 選択肢",
+          "box": {
+            "x": 17.5,
+            "y": 64.0,
+            "w": 49.5,
+            "h": 7.6
+          },
+          "speechText": "選択肢を読み上げます。ア、off。イ、on。ウ、at。エ、before。"
+        },
+        {
+          "id": "p6-q18-text",
+          "type": "question",
+          "label": "大問2 (18) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 74.9,
+            "w": 81.5,
+            "h": 7.6
+          },
+          "speechText": "だいもんだい2、かっこ18。He doesn't have the courage, かっこ, the truth."
+        },
+        {
+          "id": "p6-q18-choices",
+          "type": "choices",
+          "label": "大問2 (18) 選択肢",
+          "box": {
+            "x": 17.5,
+            "y": 83.2,
+            "w": 53.0,
+            "h": 8.2
+          },
+          "speechText": "選択肢を読み上げます。ア、to tell。イ、tell。ウ、telling。エ、to telling。"
+        }
+      ]
+    },
+    {
+      "pageNumber": 7,
+      "pageLabel": "7/19",
+      "zones": [
+        {
+          "id": "p7-q19-text",
+          "type": "question",
+          "label": "大問2 (19) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 16.8,
+            "w": 85.5,
+            "h": 7.7
+          },
+          "speechText": "だいもんだい2、かっこ19。By the time I finish this book, I, かっこ, it for over three weeks."
+        },
+        {
+          "id": "p7-q19-choices",
+          "type": "choices",
+          "label": "大問2 (19) 選択肢",
+          "box": {
+            "x": 17.5,
+            "y": 25.1,
+            "w": 49.0,
+            "h": 16.0
+          },
+          "speechText": "選択肢を読み上げます。ア、am reading。イ、have read。ウ、will have been reading。エ、will read。"
+        },
+        {
+          "id": "p7-q20-text",
+          "type": "question",
+          "label": "大問2 (20) 英文",
+          "box": {
+            "x": 9.5,
+            "y": 44.4,
+            "w": 74.5,
+            "h": 8.1
+          },
+          "speechText": "だいもんだい2、かっこ20。She didn't say anything, かっこ, I thought she was upset."
+        },
+        {
+          "id": "p7-q20-choices",
+          "type": "choices",
+          "label": "大問2 (20) 選択肢",
+          "box": {
+            "x": 17.5,
+            "y": 52.9,
+            "w": 47.5,
+            "h": 7.6
+          },
+          "speechText": "選択肢を読み上げます。ア、because。イ、when。ウ、so。エ、if。"
+        }
+      ]
+    },
+    {
+      "pageNumber": 8,
+      "pageLabel": "8/19",
+      "zones": [
+        {
+          "id": "p8-instruction",
+          "type": "instruction",
+          "label": "大問3 指示文",
+          "box": {
+            "x": 6.2,
+            "y": 16.3,
+            "w": 88.5,
+            "h": 9.8
+          },
+          "speechText": "だいもんだい3。日本語の意味になるように、かっこ内の選択肢を並べ替え、3番目に入る単語を記号で答えなさい。なお、文頭にくるものも小文字にしてあるので注意すること。"
+        },
+        {
+          "id": "p8-q1",
+          "type": "question",
+          "label": "大問3 (1)",
+          "box": {
+            "x": 9.5,
+            "y": 27.8,
+            "w": 65.0,
+            "h": 21.5
+          },
+          "speechText": "だいもんだい3、かっこ1。日本語は、私は勉強する間、音楽を聞きます。英文は、I、かっこ、ア、to。イ、music。ウ、listen。エ、while。オ、studying。かっこ終わり。"
+        },
+        {
+          "id": "p8-q2",
+          "type": "question",
+          "label": "大問3 (2)",
+          "box": {
+            "x": 9.5,
+            "y": 51.2,
+            "w": 75.5,
+            "h": 21.6
+          },
+          "speechText": "だいもんだい3、かっこ2。日本語は、母は私に昨日おいしい夕食を作ってくれました。英文は、My mother、かっこ、ア、made。イ、delicious。ウ、dinner。エ、me。オ、yesterday。かっこ終わり。"
+        },
+        {
+          "id": "p8-q3",
+          "type": "question",
+          "label": "大問3 (3)",
+          "box": {
+            "x": 9.5,
+            "y": 74.6,
+            "w": 67.0,
+            "h": 21.6
+          },
+          "speechText": "だいもんだい3、かっこ3。日本語は、私は先週からずっと風邪をひいています。英文は、I、かっこ、ア、last。イ、had。ウ、since。エ、a cold。オ、have。かっこ終わり、week。"
+        }
+      ]
+    },
+    {
+      "pageNumber": 9,
+      "pageLabel": "9/19",
+      "zones": [
+        {
+          "id": "p9-q4",
+          "type": "question",
+          "label": "大問3 (4)",
+          "box": {
+            "x": 9.5,
+            "y": 16.8,
+            "w": 76.5,
+            "h": 21.5
+          },
+          "speechText": "だいもんだい3、かっこ4。日本語は、彼はサッカーチームの一員です。英文は、He is、かっこ、ア、a。イ、team。ウ、the soccer。エ、of。オ、member。かっこ終わり。"
+        },
+        {
+          "id": "p9-q5",
+          "type": "question",
+          "label": "大問3 (5)",
+          "box": {
+            "x": 9.5,
+            "y": 40.2,
+            "w": 85.5,
+            "h": 25.6
+          },
+          "speechText": "だいもんだい3、かっこ5。日本語は、この映画は日本では若者にとても人気があります。英文は、This movie is、かっこ、ア、in。イ、very。ウ、young people。エ、popular。オ、among。かっこ終わり、Japan。"
+        },
+        {
+          "id": "p9-q6",
+          "type": "question",
+          "label": "大問3 (6)",
+          "box": {
+            "x": 9.5,
+            "y": 67.7,
+            "w": 73.6,
+            "h": 21.5
+          },
+          "speechText": "だいもんだい3、かっこ6。日本語は、私たちは毎週金曜日に英語の授業があります。英文は、We、かっこ、ア、have。イ、every。ウ、English。エ、Friday。オ、classes。かっこ終わり。"
+        }
+      ]
+    },
+    {
+      "pageNumber": 10,
+      "pageLabel": "10/19",
+      "zones": [
+        {
+          "id": "p10-q7",
+          "type": "question",
+          "label": "大問3 (7)",
+          "box": {
+            "x": 9.5,
+            "y": 16.8,
+            "w": 60.5,
+            "h": 21.5
+          },
+          "speechText": "だいもんだい3、かっこ7。日本語は、この机は木でできています。英文は、かっこ、ア、is。イ、wood。ウ、made。エ、of。オ、this desk。かっこ終わり。"
+        },
+        {
+          "id": "p10-q8",
+          "type": "question",
+          "label": "大問3 (8)",
+          "box": {
+            "x": 9.5,
+            "y": 40.2,
+            "w": 82.5,
+            "h": 21.5
+          },
+          "speechText": "だいもんだい3、かっこ8。日本語は、彼女は日本の歴史に興味があります。英文は、She、かっこ、ア、in。イ、Japanese。ウ、interested。エ、history。オ、is。かっこ終わり。"
+        },
+        {
+          "id": "p10-q9",
+          "type": "question",
+          "label": "大問3 (9)",
+          "box": {
+            "x": 9.5,
+            "y": 63.7,
+            "w": 72.5,
+            "h": 21.4
+          },
+          "speechText": "だいもんだい3、かっこ9。日本語は、私は友達とショッピングモールに行きました。英文は、I went、かっこ、ア、my。イ、to。ウ、with。エ、the shopping mall。オ、friend。かっこ終わり。"
+        }
+      ]
+    },
+    {
+      "pageNumber": 11,
+      "pageLabel": "11/19",
+      "zones": [
+        {
+          "id": "p11-q10",
+          "type": "question",
+          "label": "大問3 (10)",
+          "box": {
+            "x": 9.5,
+            "y": 16.8,
+            "w": 69.0,
+            "h": 23.0
+          },
+          "speechText": "だいもんだい3、かっこ10。日本語は、私の弟は毎朝6時に起きます。英文は、My brother、かっこ、ア、up。イ、at。ウ、six。エ、every。オ、gets。かっこ終わり、morning。"
+        }
+      ]
+    },
+    {
+      "pageNumber": 12,
+      "pageLabel": "12/19",
+      "zones": [
+        {
+          "id": "p12-instruction",
+          "type": "instruction",
+          "label": "大問4 指示文",
+          "box": {
+            "x": 6.2,
+            "y": 16.1,
+            "w": 87.5,
+            "h": 6.9
+          },
+          "speechText": "だいもんだい4。次の疑問文に対する答え方として正しいものを選び、記号を丸で囲みなさい。"
+        },
+        {
+          "id": "p12-q1-text",
+          "type": "question",
+          "label": "大問4 (1) 疑問文",
+          "box": {
+            "x": 9.5,
+            "y": 24.8,
+            "w": 52.0,
+            "h": 3.9
+          },
+          "speechText": "だいもんだい4、かっこ1。Are you from Okinawa?"
+        },
+        {
+          "id": "p12-q1-choices",
+          "type": "choices",
+          "label": "大問4 (1) 選択肢",
+          "box": {
+            "x": 16.5,
+            "y": 29.1,
+            "w": 31.5,
+            "h": 16.1
+          },
+          "speechText": "選択肢を読み上げます。ア、No, I'm not. イ、No, I aren't. ウ、No, I don't. エ、No, I didn't."
+        },
+        {
+          "id": "p12-q2-text",
+          "type": "question",
+          "label": "大問4 (2) 疑問文",
+          "box": {
+            "x": 9.5,
+            "y": 48.2,
+            "w": 74.0,
+            "h": 8.1
+          },
+          "speechText": "だいもんだい4、かっこ2。Did you go to the library after school yesterday?"
+        },
+        {
+          "id": "p12-q2-choices",
+          "type": "choices",
+          "label": "大問4 (2) 選択肢",
+          "box": {
+            "x": 16.5,
+            "y": 56.8,
+            "w": 31.5,
+            "h": 16.1
+          },
+          "speechText": "選択肢を読み上げます。ア、Yes, I do. イ、Yes, I did. ウ、Yes, I have. エ、Yes, I can."
+        },
+        {
+          "id": "p12-q3-text",
+          "type": "question",
+          "label": "大問4 (3) 疑問文",
+          "box": {
+            "x": 9.5,
+            "y": 75.9,
+            "w": 78.5,
+            "h": 3.8
+          },
+          "speechText": "だいもんだい4、かっこ3。Has she ever been to New York before?"
+        },
+        {
+          "id": "p12-q3-choices",
+          "type": "choices",
+          "label": "大問4 (3) 選択肢",
+          "box": {
+            "x": 16.5,
+            "y": 80.2,
+            "w": 34.5,
+            "h": 16.2
+          },
+          "speechText": "選択肢を読み上げます。ア、Yes, she is. イ、No, she does. ウ、Yes, she has. エ、No, she have."
+        }
+      ]
+    },
+    {
+      "pageNumber": 13,
+      "pageLabel": "13/19",
+      "zones": [
+        {
+          "id": "p13-q4-text",
+          "type": "question",
+          "label": "大問4 (4) 疑問文",
+          "box": {
+            "x": 9.5,
+            "y": 16.5,
+            "w": 85.0,
+            "h": 4.2
+          },
+          "speechText": "だいもんだい4、かっこ4。What do you usually do when you are free?"
+        },
+        {
+          "id": "p13-q4-choices",
+          "type": "choices",
+          "label": "大問4 (4) 選択肢",
+          "box": {
+            "x": 16.5,
+            "y": 21.0,
+            "w": 64.5,
+            "h": 16.3
+          },
+          "speechText": "選択肢を読み上げます。ア、I like reading books. イ、That movie was interesting. ウ、Mr. Aoi is interested in cooking. エ、I went to America last year."
+        },
+        {
+          "id": "p13-q5-text",
+          "type": "question",
+          "label": "大問4 (5) 疑問文",
+          "box": {
+            "x": 9.5,
+            "y": 40.0,
+            "w": 42.5,
+            "h": 4.1
+          },
+          "speechText": "だいもんだい4、かっこ5。Where is my bag?"
+        },
+        {
+          "id": "p13-q5-choices",
+          "type": "choices",
+          "label": "大問4 (5) 選択肢",
+          "box": {
+            "x": 16.5,
+            "y": 44.5,
+            "w": 56.5,
+            "h": 15.7
+          },
+          "speechText": "選択肢を読み上げます。ア、My bag is made in China. イ、Yes, it is. ウ、Some books are in my bag. エ、It is on the sofa."
+        }
+      ]
+    },
+    {
+      "pageNumber": 14,
+      "pageLabel": "14/19",
+      "zones": [
+        {
+          "id": "p14-instruction",
+          "type": "instruction",
+          "label": "大問5 指示文",
+          "box": {
+            "x": 6.2,
+            "y": 16.1,
+            "w": 87.5,
+            "h": 9.8
+          },
+          "speechText": "だいもんだい5。次の英文を読んでそれぞれの質問に対する答えを選択肢アからコの中から選んで記号で書きなさい。アスタリスクが付いた語句には、文末に語注があります。"
+        },
+        {
+          "id": "p14-p1",
+          "type": "passage",
+          "label": "大問5 長文 第1段落",
+          "box": {
+            "x": 9.8,
+            "y": 27.6,
+            "w": 85.5,
+            "h": 28.9
+          },
+          "speechText": "You have to try different things, he said. We went to one of those restaurants with an aquarium or fish tank very close to the door. The door opened, and one of the guys inside, all dressed in white with very short hair, shouted come in. We were shown a table and sat down. Then the waiter came with two nets. One for me and one for Yoshitaka."
+        },
+        {
+          "id": "p14-p2",
+          "type": "passage",
+          "label": "大問5 長文 第2段落",
+          "box": {
+            "x": 9.8,
+            "y": 57.0,
+            "w": 85.5,
+            "h": 25.2
+          },
+          "speechText": "What would the nets be for? Are there mosquitoes in this place? I wondered. It was a mystery. The waiter showed us the little aquarium. He looked for a while, and very soon made a choice. The fish tried to jump out of the net but could not escape. Very soon it became sashimi."
+        },
+        {
+          "id": "p14-p3a",
+          "type": "passage",
+          "label": "大問5 長文 第3段落（前半）",
+          "box": {
+            "x": 9.8,
+            "y": 82.7,
+            "w": 85.5,
+            "h": 15.0
+          },
+          "speechText": "Now it was my turn. Yoshitaka had gone back to the table. I was left alone with the waiter. Choose one, he told me. I looked more carefully, and this little gray fish caught my"
+        }
+      ]
+    },
+    {
+      "pageNumber": 15,
+      "pageLabel": "15/19",
+      "zones": [
+        {
+          "id": "p15-p3b",
+          "type": "passage",
+          "label": "大問5 長文 第3段落（後半）",
+          "box": {
+            "x": 9.8,
+            "y": 16.7,
+            "w": 85.5,
+            "h": 33.0
+          },
+          "speechText": "attention. At first, I did not like the idea of seeing my dinner swimming one moment and lying on my plate the next. But, I thought I have to gain as much experience as possible while I am in Japan. It did look delicious. It got closer to the glass and started to look at me. I tried to catch it with the net, but it managed to escape the first time, and the second. The waiter was clapping his hands beside me."
+        },
+        {
+          "id": "p15-p4",
+          "type": "passage",
+          "label": "大問5 長文 第4段落",
+          "box": {
+            "x": 9.8,
+            "y": 50.0,
+            "w": 85.5,
+            "h": 14.1
+          },
+          "speechText": "Once more, once more. Try a bigger one. The little gray fish was still looking at me. Those eyes seemed to say, Please don't eat me."
+        },
+        {
+          "id": "p15-p5",
+          "type": "passage",
+          "label": "大問5 長文 第5段落",
+          "box": {
+            "x": 9.8,
+            "y": 64.6,
+            "w": 85.5,
+            "h": 18.2
+          },
+          "speechText": "When I went back to the table, my friend Yoshitaka asked if I had already ordered. Yes! I answered. His dinner arrived first. On my friend's plate, little slices of fish were still moving."
+        },
+        {
+          "id": "p15-p6a",
+          "type": "passage",
+          "label": "大問5 長文 第6段落（前半）",
+          "box": {
+            "x": 9.8,
+            "y": 83.1,
+            "w": 85.8,
+            "h": 14.8
+          },
+          "speechText": "I like fresh fish, he said and began to eat happily. Then the waiter came with my order, soup, two eggs, and a bowl of white rice. Are you sure this is what you want?"
+        }
+      ]
+    },
+    {
+      "pageNumber": 16,
+      "pageLabel": "16/19",
+      "zones": [
+        {
+          "id": "p16-p6b",
+          "type": "passage",
+          "label": "大問5 長文 第6段落（後半）",
+          "box": {
+            "x": 9.8,
+            "y": 16.7,
+            "w": 85.2,
+            "h": 14.7
+          },
+          "speechText": "Yoshitaka asked, a bit surprised. Yes! I feel like eating only this. I said, while drinking the soup and pouring mayonnaise on the rice."
+        },
+        {
+          "id": "p16-p7",
+          "type": "passage",
+          "label": "大問5 長文 第7段落",
+          "box": {
+            "x": 9.8,
+            "y": 31.8,
+            "w": 85.5,
+            "h": 15.1
+          },
+          "speechText": "Yoshitaka was very surprised when it was time to leave, because the waiter brought me the little gray fish swimming happily in a not-so-little plastic bag."
+        },
+        {
+          "id": "p16-p8",
+          "type": "passage",
+          "label": "大問5 長文 第8段落",
+          "box": {
+            "x": 9.8,
+            "y": 47.2,
+            "w": 85.2,
+            "h": 7.5
+          },
+          "speechText": "Now he still swims very nicely in a small aquarium in my room. His name is Mac."
+        },
+        {
+          "id": "p16-notes",
+          "type": "instruction",
+          "label": "大問5 語注",
+          "box": {
+            "x": 9.8,
+            "y": 58.6,
+            "w": 36.5,
+            "h": 7.2
+          },
+          "speechText": "語注。aquarium、水槽。"
+        }
+      ]
+    },
+    {
+      "pageNumber": 17,
+      "pageLabel": "17/19",
+      "zones": [
+        {
+          "id": "p17-q1",
+          "type": "question",
+          "label": "大問5 質問 (1)",
+          "box": {
+            "x": 9.5,
+            "y": 20.7,
+            "w": 73.0,
+            "h": 16.0
+          },
+          "speechText": "だいもんだい5、質問かっこ1。Did the writer invite Yoshitaka to the restaurant?"
+        },
+        {
+          "id": "p17-q2",
+          "type": "question",
+          "label": "大問5 質問 (2)",
+          "box": {
+            "x": 9.5,
+            "y": 38.6,
+            "w": 81.0,
+            "h": 16.0
+          },
+          "speechText": "だいもんだい5、質問かっこ2。What did the waiter give to the writer and Yoshitaka?"
+        },
+        {
+          "id": "p17-q3",
+          "type": "question",
+          "label": "大問5 質問 (3)",
+          "box": {
+            "x": 9.5,
+            "y": 56.5,
+            "w": 79.5,
+            "h": 12.0
+          },
+          "speechText": "だいもんだい5、質問かっこ3。What did Yoshitaka do at the aquarium?"
+        },
+        {
+          "id": "p17-q4",
+          "type": "question",
+          "label": "大問5 質問 (4)",
+          "box": {
+            "x": 9.5,
+            "y": 70.4,
+            "w": 50.5,
+            "h": 12.0
+          },
+          "speechText": "だいもんだい5、質問かっこ4。Did the writer eat fish?"
+        },
+        {
+          "id": "p17-q5",
+          "type": "question",
+          "label": "大問5 質問 (5)",
+          "box": {
+            "x": 9.5,
+            "y": 84.2,
+            "w": 58.5,
+            "h": 12.1
+          },
+          "speechText": "だいもんだい5、質問かっこ5。Where did Mac come from?"
+        }
+      ]
+    },
+    {
+      "pageNumber": 18,
+      "pageLabel": "18/19",
+      "zones": [
+        {
+          "id": "p18-c1",
+          "type": "choices",
+          "label": "大問5 選択肢 ア",
+          "box": {
+            "x": 9.5,
+            "y": 20.8,
+            "w": 31.0,
+            "h": 3.5
+          },
+          "speechText": "選択肢、ア。Yes, he did."
+        },
+        {
+          "id": "p18-c2",
+          "type": "choices",
+          "label": "大問5 選択肢 イ",
+          "box": {
+            "x": 9.5,
+            "y": 25.0,
+            "w": 33.5,
+            "h": 3.5
+          },
+          "speechText": "選択肢、イ。No, he didn't."
+        },
+        {
+          "id": "p18-c3",
+          "type": "choices",
+          "label": "大問5 選択肢 ウ",
+          "box": {
+            "x": 9.5,
+            "y": 29.1,
+            "w": 56.0,
+            "h": 3.7
+          },
+          "speechText": "選択肢、ウ。He gave them plastic bags."
+        },
+        {
+          "id": "p18-c4",
+          "type": "choices",
+          "label": "大問5 選択肢 エ",
+          "box": {
+            "x": 9.5,
+            "y": 33.3,
+            "w": 43.0,
+            "h": 3.6
+          },
+          "speechText": "選択肢、エ。He gave them nets."
+        },
+        {
+          "id": "p18-c5",
+          "type": "choices",
+          "label": "大問5 選択肢 オ",
+          "box": {
+            "x": 9.5,
+            "y": 37.5,
+            "w": 81.5,
+            "h": 3.6
+          },
+          "speechText": "選択肢、オ。He chose a fish and caught it with the net."
+        },
+        {
+          "id": "p18-c6",
+          "type": "choices",
+          "label": "大問5 選択肢 カ",
+          "box": {
+            "x": 9.5,
+            "y": 41.6,
+            "w": 54.5,
+            "h": 3.4
+          },
+          "speechText": "選択肢、カ。He started to eat his meal."
+        },
+        {
+          "id": "p18-c7",
+          "type": "choices",
+          "label": "大問5 選択肢 キ",
+          "box": {
+            "x": 9.5,
+            "y": 45.7,
+            "w": 31.0,
+            "h": 3.5
+          },
+          "speechText": "選択肢、キ。Yes, he did."
+        },
+        {
+          "id": "p18-c8",
+          "type": "choices",
+          "label": "大問5 選択肢 ク",
+          "box": {
+            "x": 9.5,
+            "y": 49.9,
+            "w": 33.5,
+            "h": 3.4
+          },
+          "speechText": "選択肢、ク。No, he didn't."
+        },
+        {
+          "id": "p18-c9",
+          "type": "choices",
+          "label": "大問5 選択肢 ケ",
+          "box": {
+            "x": 9.5,
+            "y": 54.0,
+            "w": 65.5,
+            "h": 3.4
+          },
+          "speechText": "選択肢、ケ。He came from the Pacific Ocean."
+        },
+        {
+          "id": "p18-c10",
+          "type": "choices",
+          "label": "大問5 選択肢 コ",
+          "box": {
+            "x": 9.5,
+            "y": 58.1,
+            "w": 76.5,
+            "h": 7.7
+          },
+          "speechText": "選択肢、コ。He came from the little aquarium of the restaurant."
+        }
+      ]
+    },
+    {
+      "pageNumber": 19,
+      "pageLabel": "19/19",
+      "zones": [
+        {
+          "id": "p19-notice",
+          "type": "instruction",
+          "label": "最終ページ 注記",
+          "box": {
+            "x": 6.0,
+            "y": 15.5,
+            "w": 54.0,
+            "h": 12.0
+          },
+          "speechText": "最終ページです。このページには問題はありません。"
         }
       ]
     }

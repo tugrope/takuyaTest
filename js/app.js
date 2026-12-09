@@ -7,9 +7,10 @@
       'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   }
 
-  // 音声合成エンジンが誤読しやすい英単語の発音補正マップ
+  // 音声合成エンジンが誤読しやすい英単語・原文スペルの発音補正マップ
   const ENGLISH_PRONUNCIATION_MAP = {
-    combine: 'kuhm-bine'
+    combine: 'kuhm-bine',
+    danniel: 'Daniel'
   };
 
   // タップ・移動後の開始前無音ディレイ（ミリ秒）
@@ -452,8 +453,13 @@
     const pushJapanese = (raw) => {
       // 英語スパンの直前・直後に残ったASCIIカンマ・空白を除去して誤読を防ぐ
       const cleaned = raw.replace(/^[\s,]+|[\s,]+$/g, '');
-      // 句読点・記号のみの断片は読み上げない
-      if (!cleaned || /^[、。,.!?\s]+$/.test(cleaned)) return;
+      // 句読点・引用符・記号のみの断片は読み上げない
+      if (
+        !cleaned ||
+        /^[、。,.!?"'‘’“”*():;\-—–\[\]<>＜＞【】※\s]+$/.test(cleaned)
+      ) {
+        return;
+      }
       segments.push({ text: cleaned, lang: 'ja-JP', isEnglish: false });
     };
 

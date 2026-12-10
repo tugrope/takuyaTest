@@ -156,31 +156,21 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className =
-        'flex flex-col items-start gap-2 rounded-xl border-2 border-slate-600 bg-slate-800 p-5 text-left shadow-md transition hover:border-sky-400 hover:bg-slate-700/80 focus:outline-none focus:ring-2 focus:ring-amber-400';
+        'relative flex min-h-[8rem] w-full items-center rounded-xl border-2 border-slate-600 bg-slate-800 p-5 pr-20 text-left shadow-md transition hover:border-sky-400 hover:bg-slate-700/80 focus:outline-none focus:ring-2 focus:ring-amber-400';
 
       const shortcutNumber = idx + 1;
 
-      const headerRow = document.createElement('div');
-      headerRow.className = 'flex w-full items-center justify-between gap-2';
-
       const nameEl = document.createElement('span');
-      nameEl.className = 'text-2xl font-bold text-white';
+      nameEl.className = 'text-4xl sm:text-5xl font-extrabold tracking-wider text-white';
       nameEl.textContent = subject.name;
 
       const keyBadge = document.createElement('span');
       keyBadge.className =
-        'rounded-md bg-sky-700 px-2.5 py-1 text-xs font-bold text-white';
+        'absolute top-3 right-3 rounded-md bg-sky-700 px-2.5 py-1 text-xs font-bold text-white';
       keyBadge.textContent = shortcutNumber <= 9 ? `キー ${shortcutNumber}` : '選択';
 
-      headerRow.appendChild(nameEl);
-      headerRow.appendChild(keyBadge);
-
-      const titleEl = document.createElement('p');
-      titleEl.className = 'text-sm text-slate-300 leading-snug';
-      titleEl.textContent = subject.title || '';
-
-      btn.appendChild(headerRow);
-      btn.appendChild(titleEl);
+      btn.appendChild(nameEl);
+      btn.appendChild(keyBadge);
 
       btn.addEventListener('click', () => {
         unlockSpeechAudio();

@@ -3,8 +3,16 @@
     "id": "english",
     "name": "英語",
     "voiceKeywords": ["英語", "えいご"],
-    "title": "東京都立視覚障害特別支援学校 高等部 専攻科 学力調査問題（英語）",
+    "title": "英語",
     "pdfPath": "assets/english_exam.pdf",
     "dataPath": "data/english.json"
+  },
+  {
+    "id": "math",
+    "name": "数学",
+    "voiceKeywords": ["数学", "すうがく"],
+    "title": "数学",
+    "pdfPath": "assets/math_exam.pdf",
+    "dataPath": "data/math.json"
   }
 ]

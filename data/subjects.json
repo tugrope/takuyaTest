@@ -14,5 +14,21 @@
     "title": "数学",
     "pdfPath": "assets/math_exam.pdf",
     "dataPath": "data/math.json"
+  },
+  {
+    "id": "japanese",
+    "name": "国語",
+    "voiceKeywords": ["国語", "こくご"],
+    "title": "国語",
+    "pdfPath": "assets/japanese_exam.pdf",
+    "dataPath": "data/japanese.json"
+  },
+  {
+    "id": "essay",
+    "name": "作文",
+    "voiceKeywords": ["作文", "さくぶん"],
+    "title": "作文",
+    "pdfPath": "assets/essay_exam.pdf",
+    "dataPath": "data/essay.json"
   }
 ]
